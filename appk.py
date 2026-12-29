@@ -2861,6 +2861,7 @@ ASG_FIELDS = [
     ("ins_ph", "رقم المؤمن (الجوال)", [_INS, _TEL + r"|رقم"], r"هوي|\bid\b|identity|name|اسم|وثيق|policy|مطالب|claim"),
     ("amount", "مبلغ المطالبة", [r"مبلغ|amount|قيمه المطالب"], r"مسدد|مدفوع|paid|متبقي"),
     ("acc", "رقم الحادث", [r"حادث|accident", r"رقم|\bno\b|num|#"], r"تاريخ|date|نوع|مكان|مدين|سبب"),
+    ("acdate", "تاريخ الحادث", [r"تاريخ.*حادث|accident.*date|date.*accident"], r"هجري|hijri"),
     ("traffic", ASG_TRAFFIC, [r"مرور|traffic", r"\bno\b|رقم"], r"تاريخ|date|حادث"),
     ("najm", ASG_NAJM, [r"نجم|najm", r"\bno\b|رقم"], r"تاريخ|date|حادث"),
 ]
@@ -2938,6 +2939,50 @@ def asg_id(v):
     """بيرجع الهوية لو 10 أرقام بالظبط، غير كده None"""
     t = re.sub(r"[\s-]", "", _asg_text(v))
     return t if re.fullmatch(r"[0-9]{10}", t) else None
+
+
+def _date_parts(v):
+    """بيفك التاريخ المكتوب كنص لتلات أرقام، أو None"""
+    m = re.match(r"^(\d{1,4})\s*[/\-.\\]\s*(\d{1,2})\s*[/\-.\\]\s*(\d{1,4})(?:[\sT].*)?$", _asg_text(v)) if isinstance(v, str) else None
+    return tuple(map(int, m.groups())) if m else None
+
+
+def asg_day_first(values):
+    """التواريخ النصية في العمود: يوم/شهر ولا شهر/يوم؟ True / False، أو None لو مفيش دليل"""
+    parts = [p for p in map(_date_parts, values) if p and p[0] <= 31]
+    day, month = sum(p[0] > 12 for p in parts), sum(p[1] > 12 for p in parts)
+    return None if day == month else day > month
+
+
+def asg_date(v, day_first):
+    """بيرجع (تاريخ حقيقي أو None، ملاحظة)"""
+    if hasattr(v, "year"):
+        return datetime(v.year, v.month, v.day), ""
+    if isinstance(v, (int, float)) or re.fullmatch(r"\d{5}", _asg_text(v)):   # رقم Excel التسلسلي
+        n = float(_asg_text(v))
+        return ((pd.Timestamp(1899, 12, 30) + pd.Timedelta(days=int(n))).to_pydatetime(), "") if 20000 < n < 80000 else (None, "مش تاريخ مفهوم، اتساب زي ما هو")
+    p = _date_parts(v)
+    if not p:
+        t = pd.to_datetime(_asg_text(v), errors="coerce") if re.search(r"[A-Za-z]{3}", _asg_text(v)) else pd.NaT
+        return (None, "مش تاريخ مفهوم، اتساب زي ما هو") if pd.isna(t) else (datetime(t.year, t.month, t.day), "")
+    a, b, c_ = p
+    msg = ""
+    if a > 31:
+        y, m, d = a, b, c_
+    else:
+        y = c_ + 2000 if c_ < 100 else c_
+        if a > 12 or b > 12:
+            d, m = (a, b) if a > 12 else (b, a)
+        else:
+            d, m = (a, b) if day_first is not False else (b, a)
+            if day_first is None and a != b:
+                msg = "التاريخ نص وممكن يتقري بطريقتين، اتحسب يوم/شهر. راجعه"
+    if 1300 <= y < 1600:
+        return None, "تاريخ هجري، اتساب زي ما هو"
+    try:
+        return datetime(y, m, d), msg
+    except ValueError:
+        return None, "تاريخ غير صحيح، اتساب زي ما هو"
 
 
 def asg_type(v):
@@ -3074,6 +3119,26 @@ def asg_process(heads, body, cmap, drop_bad_id, drop_bad_phone, extra=None, conf
     each("ins_ph", f_phone("ins_ph"))
     each("amount", f_amount)
 
+    # التواريخ: تاريخ Excel حقيقي (زي دالة DATE) بصيغة شهر/يوم/سنة
+    for j, name in ((c.get("acdate"), "تاريخ الحادث"), (x.get("adate"), "تاريخ الاسناد")):
+        if j is None:
+            continue
+        first, vals = asg_day_first([v for v in df[j] if isinstance(v, str)]), []
+        for i, v in df[j].items():
+            if _asg_blank(v):
+                if name == "تاريخ الحادث":
+                    note(i, name, v, "تاريخ الحادث فاضي")
+                vals.append(v)
+                continue
+            t, msg = asg_date(v, first)
+            if msg:
+                note(i, name, v, msg)
+            elif t and t.date() > datetime.today().date():
+                note(i, name, f"{t:%m/%d/%Y}", "التاريخ في المستقبل، راجع اليوم والشهر")
+            vals.append(t or v)
+            hit(f"{name}: اتكتب شهر/يوم/سنة", int(t is not None))
+        df[j] = pd.Series(vals, index=df.index, dtype=object)
+
     if c.get("acc") is not None:
         cols = {k: df[c[k]].tolist() for k in ("traffic", "najm")}
         for pos, (i, v) in enumerate(df[c["acc"]].items()):
@@ -3181,7 +3246,8 @@ def asg_excel(sheets):
                 if j in txt:
                     cell.number_format = "@"
                 elif hasattr(v, "year"):
-                    cell.number_format = "yyyy-mm-dd" if not (getattr(v, "hour", 0) or getattr(v, "minute", 0)) else "yyyy-mm-dd hh:mm"
+                    # صيغة Excel رقم 14 = "تاريخ" الأساسية (نفس اللي دالة DATE بتطلعها)، مش صيغة مخصصة
+                    cell.number_format = "mm-dd-yy" if not (getattr(v, "hour", 0) or getattr(v, "minute", 0)) else "m/d/yy h:mm"
         for j, h in enumerate(heads, 1):
             ws.column_dimensions[get_column_letter(j)].width = min(40, max(12, len(str(h)) + 4))
         ws.freeze_panes = "A2"
@@ -3200,7 +3266,7 @@ def _asg_view(heads, d):
     def show_val(v):
         if v is None or (not isinstance(v, str) and pd.isna(v)):
             return ""
-        return f"{v:%Y-%m-%d}" if hasattr(v, "year") else _asg_text(v)
+        return f"{v:%m/%d/%Y}" if hasattr(v, "year") else _asg_text(v)
     v = d.map(show_val) if hasattr(d, "map") else d.applymap(show_val)
     v.columns = names
     return v.reset_index(drop=True)
@@ -3214,6 +3280,7 @@ def assign_page():
             "نوع المطالبة: طرف ثالث بتبقى <b>افراد</b>، فيفضل نوعين بس: افراد وحق رجوع.",
             "هوية السائق وهوية المؤمن لازم <b>10</b> أرقام، وغير كده القيمة بتتشال والصف بيفضل.",
             f"الجوالات: بيتشال 966 والأصفار من الأول، ولازم يفضل 9 أرقام، وبعدها يتضاف 0. الفاضي بيبقى <b>{ASG_PHONE_DEFAULT}</b>.",
+            "تاريخ الحادث وتاريخ الاسناد بيتكتبوا تاريخ Excel حقيقي بصيغة <b>شهر/يوم/سنة</b>.",
             "مبلغ المطالبة الفاضي بيبقى <b>0</b>، وأصل المديونية بيبقى زي مبلغ المطالبة.",
             "نسبة الخطأ بتتكتب <b>100</b> بدل 1، و<b>50</b> بدل 0.5.",
             "سيارة ولوحة المؤمن بيتاخدوا من سيارة ولوحة الطرف الثالث، ورقم المطالبة من الشركة بيتاخد من opportunity.",
