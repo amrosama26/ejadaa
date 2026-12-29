@@ -817,7 +817,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -2749,6 +2749,103 @@ def payments_page():
         pay_tab_details(w)
 
 
+# ===================== ⑨ تنظيف أرقام الهواتف =====================
+PHONE_OUT = "الرقم المظبوط"
+_AR_NUM = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
+def clean_number(value):
+    """بترجع (الرقم المظبوط أو "0"، سبب الرفض)"""
+    if pd.isna(value):
+        return "0", "الخلية فاضية"
+    # الأرقام العربية (٠٥٥) تتحول لإنجليزي، و.0 اللي Excel بيزودها تتشال
+    text = re.sub(r"^(\s*\d+)\.0+\s*$", r"\1", str(value).translate(_AR_NUM))
+    digits = re.sub(r"\D", "", text)
+    if not digits:
+        return "0", "الخلية فاضية"
+    last9 = digits[-9:]
+    if len(last9) < 9:
+        return "0", "أقل من 9 أرقام"
+    if max(last9.count(ch) for ch in set(last9)) >= 8:
+        return "0", "رقم وهمي (متكرر)"
+    if last9[0] != "5":
+        return "0", "مش بيبدأ بـ 5"
+    return last9, ""
+
+
+@st.cache_data(show_spinner=False)
+def _phone_sheets(file_bytes):
+    return pd.ExcelFile(io.BytesIO(file_bytes)).sheet_names
+
+
+@st.cache_data(show_spinner=False)
+def _phone_read(file_bytes, sheet):
+    return pd.read_excel(io.BytesIO(file_bytes), sheet_name=sheet, dtype=str)
+
+
+def phone_page():
+    up = st.file_uploader("ملف Excel فيه عمود الأرقام", type=["xlsx", "xls"], key="phone_file")
+    with st.expander("قواعد التنظيف", expanded=False):
+        notes_list([
+            "بيشيل أي رموز أو حروف أو مسافات، وياخد آخر <b>9</b> أرقام من ناحية اليمين.",
+            "الصف بيتشال لو الخلية فاضية، أو الرقم أقل من <b>9</b> أرقام، أو مش بيبدأ بـ <b>5</b>.",
+            "الصف بيتشال لو فيه رقم واحد متكرر <b>8</b> مرات أو أكتر (زي 500000000).",
+            f"الناتج بينزل في عمود جديد اسمه <b>{PHONE_OUT}</b>، وباقي الأعمدة زي ما هي.",
+        ])
+    if not up:
+        empty_state("ارفع ملف الأرقام", "البرنامج هيقترح عمود الأرقام، وأنت تأكده قبل التنظيف.")
+        return
+    data = up.getvalue()
+    try:
+        sheets = _phone_sheets(data)
+        c1, c2 = st.columns(2)
+        sheet = c1.selectbox("الشيت", sheets, key="phone_sheet") if len(sheets) > 1 else sheets[0]
+        df = _phone_read(data, sheet)
+    except Exception as e:
+        st.error(f"الملف مش بيتقري: {e}")
+        return
+    if df.empty:
+        st.warning("الشيت ده فاضي. اختار شيت تاني أو ارفع ملف فيه بيانات.")
+        return
+    cols = list(df.columns)
+    guess = next((c for words in (("phone", "depitor"), ("mobile", "جوال", "موبايل", "هاتف", "تليفون"))
+                  for c in cols if any(w_ in str(c).lower() for w_ in words)), cols[0])
+    col = (c2 if len(sheets) > 1 else c1).selectbox("عمود الأرقام", cols, index=cols.index(guess), key="phone_col")
+    if not run_button("ابدأ التنظيف", up, "btn_phone"):
+        return
+
+    res = [clean_number(v) for v in df[col]]
+    out = df.copy()
+    out[PHONE_OUT] = [r[0] for r in res]
+    why = pd.Series([r[1] for r in res], index=df.index)
+    good = out[why == ""].reset_index(drop=True)
+    bad = df[why != ""].copy()
+    bad["سبب الاستبعاد"] = why[why != ""]
+
+    kpi_row([
+        dict(label="إجمالي الصفوف", value=f"{len(df):,}"),
+        dict(label="أرقام صحيحة", value=f"{len(good):,}", sub=f"<b>{rpct(len(good), len(df))}%</b> من الملف", bar=rpct(len(good), len(df)), color=GOOD),
+        dict(label="صفوف اتشالت", value=f"{len(bad):,}", sub=f"<b>{rpct(len(bad), len(df))}%</b> من الملف", bar=rpct(len(bad), len(df)), color=BAD),
+    ])
+    if len(good):
+        download_btn("تحميل الملف بعد التنظيف", {"نتيجة": good}, "ارقام_مظبوطة.xlsx", key="phone_dl")
+    else:
+        st.warning("مفيش ولا رقم صحيح في العمود ده. اتأكد إنك مختار عمود الأرقام الصح.")
+    if len(bad):
+        with card("سبب استبعاد الصفوف"):
+            r = bad["سبب الاستبعاد"].value_counts().rename_axis("s").reset_index(name="n")
+            show(hbar(r, "s", "n", SECONDARY, h=max(120, 40 * len(r) + 24)))
+    t1, t2 = st.tabs([f"الصفوف الصحيحة ({len(good):,})", f"الصفوف اللي اتشالت ({len(bad):,})"])
+    with t1:
+        df_show(good, height=460)
+    with t2:
+        if len(bad):
+            df_show(bad, height=460)
+            download_btn("تحميل الصفوف اللي اتشالت", {"المستبعد": bad}, "ارقام_مستبعدة.xlsx", key="phone_dl_bad", primary=False)
+        else:
+            st.caption("مفيش صفوف اتشالت.")
+
+
 # ===================== اختيار المرحلة =====================
 # ===================== الشاشة الرئيسية + التنقل =====================
 PAGES_DASH = [
@@ -2768,6 +2865,7 @@ PAGES_TOOLS = [
     ("⑥ الجدولة المتعثرة", "⑥", "الجدولة المتعثرة", "جدولة منتظمة (≤60 يوم) أو متعثرة (>60) حسب آخر سداد."),
     ("⑦ أخطاء الحالات", "⑦", "أخطاء الحالات", "تعارض Sub State مع Payment / Net Amount."),
     ("⑧ التوزيع", "⑧", "التوزيع", "توزيع الحالات على المحصلين."),
+    ("⑨ تنظيف أرقام الهواتف", "⑨", "تنظيف أرقام الهواتف", "يظبط عمود الأرقام لصيغة 5xxxxxxxx ويشيل الصفوف اللي رقمها غلط أو فاضي."),
 ]
 ALL_PAGES = [p[0] for p in PAGES_DASH + PAGES_TOOLS]
 
@@ -2800,6 +2898,7 @@ PAGE_HELP = {
     "⑥": "حالات الجدولة حسب آخر سداد: منتظمة لحد 60 يوم، ومتعثرة بعد كده.",
     "⑦": "الحالات اللي Sub State فيها بيتعارض مع Payment أو Net Amount، ومتابعة اللي اتصلّح منها.",
     "⑧": "عدد الحالات والمديونية لكل محصل، مقسمة على الحالات الفرعية.",
+    "⑨": "ارفع أي ملف Excel فيه عمود أرقام، وهيطلع لك نفس الملف بالأرقام الصحيحة بس.",
 }
 
 
@@ -2857,7 +2956,8 @@ def render_home():
                       f'<div class="hd-n">الملف المطلوب: <b>{needs}</b></div>')
                 st.button("افتح الداشبورد", key=f"open_d{i}", on_click=_go, args=(key,), type="primary", **_W)
     _home_group("أدوات شيت النشاط", "بالترتيب: عالج الشيت، راجعه، وبعدين حلّله أو ادمجه", "home_tools_act", PAGES_TOOLS[:3], 0)
-    _home_group("أدوات ملف المحفظة", "كل أداة بتطلع شيت Excel لوحدها", "home_tools_pf", PAGES_TOOLS[3:], 3)
+    _home_group("أدوات ملف المحفظة", "كل أداة بتطلع شيت Excel لوحدها", "home_tools_pf", PAGES_TOOLS[3:8], 3)
+    _home_group("أدوات عامة", "تشتغل على أي ملف Excel", "home_tools_gen", PAGES_TOOLS[8:], 8)
 
 
 _NAV_ICONS = {"home": "home", "داشبورد المحفظة": "folder_open", "داشبورد النشاط": "call", "داشبورد السدادات": "payments"}
@@ -2882,7 +2982,10 @@ def render_sidebar(mode):
         for i, p in enumerate(PAGES_TOOLS[:3]):
             item(p[0], f"t{i}")
         _html('<div class="sb-g">أدوات ملف المحفظة</div>')
-        for i, p in enumerate(PAGES_TOOLS[3:], start=3):
+        for i, p in enumerate(PAGES_TOOLS[3:8], start=3):
+            item(p[0], f"t{i}")
+        _html('<div class="sb-g">أدوات عامة</div>')
+        for i, p in enumerate(PAGES_TOOLS[8:], start=8):
             item(p[0], f"t{i}")
         st.selectbox("شكل الواجهة", list(THEMES), key="ui_theme", format_func=lambda x: x.split(" — ")[0])
 
@@ -2910,7 +3013,8 @@ if mode == "home":
     st.stop()
 page_head(mode)
 if not mode.endswith(("داشبورد المحفظة", "داشبورد النشاط", "داشبورد السدادات")):
-    global_exclusion_ui()
+    if not mode.startswith("⑨"):   # تنظيف الأرقام بيشتغل على أي ملف من غير استبعاد محافظ
+        global_exclusion_ui()
     _CARD_N[0] = 0
 
 # ============================================================
@@ -4835,3 +4939,9 @@ elif mode.startswith("⑧"):
         with card("عدد الحالات لكل محصل (أعلى 20)"):
             show(hbar(dist, sales_col, "عدد الحالات", PRIMARY, max_rows=20))
         _ops_to_excel_download({"التوزيع": dist}, f"EJADA_distribution_{datetime.today().strftime('%Y-%m-%d')}.xlsx")
+
+# ============================================================
+# ⑨ تنظيف أرقام الهواتف
+# ============================================================
+elif mode.startswith("⑨"):
+    phone_page()
