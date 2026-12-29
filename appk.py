@@ -211,7 +211,7 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:2px}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"]{margin-bottom:0!important;text-align:right}
 .sb-brand{display:flex;align-items:center;gap:11px;padding:0 4px 16px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
-.sb-brand img{width:50px;height:50px;object-fit:contain;background:#fff;border-radius:9px;padding:2px;flex-shrink:0}
+.sb-m{height:46px;width:auto;color:#fff;flex-shrink:0;display:block}
 .sb-t{font-size:1rem;font-weight:700;color:#fff;line-height:1.45}
 .sb-s{font-size:.78rem;color:rgba(255,255,255,.72);line-height:1.45}
 .sb-g{font-size:.8rem;font-weight:500;color:rgba(255,255,255,.62);padding:14px 10px 5px}
@@ -245,7 +245,6 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 .pg-x{font-size:.875rem;color:var(--muted);white-space:nowrap}
 .st-key-topbar{background:var(--side);padding:10px 0;box-shadow:0 0 0 100vmax var(--side);clip-path:inset(0 -100vmax)}
 .brand{display:flex;align-items:center;gap:12px}
-.brand img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;flex-shrink:0;display:block}
 .brand-t{font-size:1rem;font-weight:700;color:#fff;line-height:1.4}
 .brand-s{font-size:.8125rem;color:rgba(255,255,255,.75);line-height:1.4}
 
@@ -298,6 +297,13 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *{color:var(--
 .summary li:first-child{border-top:none}
 
 /* ================= الرئيسية ================= */
+.hero{position:relative;overflow:hidden;background:var(--side);color:#fff;border-radius:var(--radius);padding:34px 36px 32px;margin-top:1.5rem;min-height:176px}
+.hero-t{font-size:2.125rem;font-weight:700;line-height:1.35;position:relative}
+.hero-d{font-size:1rem;line-height:1.8;color:rgba(255,255,255,.82);position:relative;max-width:60ch}
+.hero-x{margin-top:12px;position:relative}.hero-x .pg-x{color:rgba(255,255,255,.72);display:block}
+.hero-m{position:absolute;left:5%;top:-34%;height:178%;width:auto;color:#fff;opacity:.13}
+.rp-banner{position:relative;overflow:hidden}
+.wm{position:absolute;left:32%;top:-75%;height:260%;width:auto;color:#fff;opacity:.08;pointer-events:none}
 .home-g{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:.9rem 0 -.25rem}
 .home-g b{font-size:1.125rem;font-weight:700;color:var(--ink)}
 .home-g span{font-size:.875rem;color:var(--muted)}
@@ -321,11 +327,26 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *{color:var(--
 [class*="st-key-hcard_t"]{padding:16px 18px 10px;border-radius:0;transition:background .12s}
 [class*="st-key-hcard_t"]:hover{background:var(--tint)}
 .ht-t{font-size:1rem;font-weight:700;color:var(--ink);line-height:1.6}
-.ht-t span{color:var(--secondary);font-weight:500;margin-left:4px}
+.ht-t{display:flex;align-items:center;gap:9px}
+.ht-t i{width:30px;height:30px;border-radius:8px;background:var(--tint);color:var(--secondary);display:grid;place-items:center;flex-shrink:0}
+.ht-t svg{width:17px;height:17px;display:block}
 .ht-d{font-size:.8438rem;color:var(--muted);line-height:1.75;margin-top:2px}
 [class*="st-key-hcard_t"] .stButton{text-align:right}
 [class*="st-key-hcard_t"] .stButton button{background:none!important;border:none!important;padding:0;min-height:2rem;width:auto;color:var(--secondary)}
 [class*="st-key-hcard_t"]:hover .stButton button p{text-decoration:underline;text-underline-offset:5px}
+
+/* ================= صفحات الأدوات ================= */
+[data-testid="stMain"] [data-testid="stFileUploader"]{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px 16px;box-shadow:var(--sh)}
+[class*="st-key-ctrl_bar"] [data-testid="stFileUploader"],[data-testid="stExpander"] [data-testid="stFileUploader"]{background:none!important;border:none!important;padding:0!important;box-shadow:none!important}
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"]{background:var(--bg)}
+[data-testid="stMain"] .stDownloadButton button{width:auto!important;min-width:280px}
+[data-testid="stMain"] .stButton button[kind="primary"]{width:auto!important;min-width:200px}
+[data-testid="stMain"] [class*="st-key-hcard"] .stButton button[kind="primary"]{width:100%!important}
+[data-testid="stMain"] [class*="_mode_"] .stButton button,[data-testid="stMain"] [class*="_mode_"].stButton button,[data-testid="stMain"] [class*="_mode_"] button{width:100%!important}
+/* رسائل النجاح والمعلومات سطر هادي؛ التحذير والخطأ بس اللي في صندوق */
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]),div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]){background:none!important;padding:2px 0;border:none}
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) p::before{content:"";display:inline-block;width:9px;height:5px;border:solid var(--good);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-3px);margin-left:9px}
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) p{color:var(--muted);font-size:.9063rem}
 
 @media (min-width:1100px){[class*="st-key-report_canvas"] .notes{columns:2;column-gap:40px}[class*="st-key-report_canvas"] .notes li{break-inside:avoid}}
 @media (max-width:900px){.idea{grid-template-columns:56px minmax(0,1fr)}.idea .s{grid-column:2}}
@@ -334,6 +355,8 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *{color:var(--
   .st-key-topbar [data-testid="stHorizontalBlock"]{gap:.5rem}
   .st-key-topbar [data-testid="stColumn"]{min-width:0!important;flex:1 1 40%!important}
   .st-key-topbar [data-testid="stColumn"]:first-child{flex-basis:100%!important}
+  .hero{padding:22px 20px;margin-top:1rem;min-height:0}.hero-t{font-size:1.5rem}.hero-m{opacity:.09}
+  [data-testid="stMain"] .stDownloadButton button,[data-testid="stMain"] .stButton button[kind="primary"]{width:100%!important;min-width:0}
   .pg{padding-top:1rem}.pg-t{font-size:1.4375rem}.pg-x{display:none}
   .kgrid{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 13px}.kpi-v{font-size:1.4rem}.kpi-i{display:none}
   .kpi:last-child:nth-child(odd){grid-column:1/-1}
@@ -761,6 +784,14 @@ def _rgba(hex_, a):
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{a})"
 
 
+# رمز إجادة كرسم متجه (نفس شكل اللوجو من غير النص) — لون واحد، بيفضل حاد في أي مقاس
+_MARK_PATH = "M30.4 99.7C30.3 99.5 30.0 99.1 29.7 98.7C29.4 98.4 28.7 97.5 28.1 96.8C27.6 96.1 26.9 95.2 26.6 94.9C25.8 94.0 25.7 94.3 29.1 90.7C29.6 90.2 30.2 89.6 30.4 89.4C30.6 89.1 30.8 88.9 30.8 88.8C30.8 88.7 31.2 88.3 31.4 88.3C31.5 88.3 31.9 88.7 32.4 89.3C33.7 91.0 35.0 92.7 35.4 93.2C35.5 93.4 35.8 93.8 36.0 94.1C36.7 94.8 36.6 94.8 34.3 97.2C33.1 98.4 32.1 99.5 32.0 99.7C31.8 100.2 30.5 100.2 30.4 99.7ZM16.6 97.2C16.4 97.1 16.4 96.9 16.3 96.4C16.3 96.0 16.1 95.6 15.9 95.3C15.7 95.0 15.5 94.5 15.5 94.3C15.4 94.0 15.2 93.7 15.1 93.5C14.9 93.3 14.7 93.0 14.6 92.8C14.5 92.6 14.2 92.2 14.0 92.0C13.8 91.7 13.6 91.5 13.6 91.5C13.6 91.4 13.0 90.5 12.0 89.3C11.5 88.6 9.9 86.9 7.0 83.9C3.1 80.0 1.5 77.6 0.6 74.6C-0.6 70.5 0.1 67.5 3.0 64.3C4.0 63.1 4.1 63.1 5.2 61.9C6.3 60.7 7.0 60.9 6.3 62.3C5.8 63.3 5.7 65.5 6.1 66.9C6.2 67.3 6.4 67.9 6.4 68.3C6.5 68.7 6.6 69.2 6.8 69.4C6.9 69.6 7.1 70.2 7.3 70.6C8.3 72.6 9.7 74.6 12.1 76.9C14.8 79.7 17.4 82.5 18.5 83.9C18.9 84.4 19.4 85.0 19.6 85.2C19.8 85.4 20.0 85.8 20.2 86.1C20.3 86.3 20.5 86.6 20.6 86.7C20.8 86.9 20.9 87.2 21.0 87.6C21.1 87.9 21.3 88.2 21.4 88.3C21.7 88.5 21.9 89.1 21.9 89.6C21.9 90.2 22.2 90.6 22.5 90.4C23.6 89.8 23.9 86.6 23.1 84.4C22.9 84.0 22.8 83.5 22.7 83.2C22.7 82.9 22.5 82.4 22.4 82.2C22.2 82.0 22.0 81.6 21.9 81.4C21.8 81.1 21.6 80.7 21.4 80.4C21.2 80.2 21.1 79.9 21.1 79.8C21.1 79.8 20.9 79.5 20.6 79.1C20.4 78.8 20.0 78.2 19.7 77.9C17.9 75.4 17.1 74.5 14.0 71.4C12.4 69.8 12.0 69.3 12.0 69.0C12.0 68.6 17.2 63.5 17.7 63.5C18.0 63.5 18.5 63.9 20.3 65.8C23.1 68.6 23.3 68.8 23.6 69.2C23.7 69.4 24.4 70.3 25.1 71.3C26.8 73.5 27.1 74.0 27.3 74.5C27.4 74.8 27.7 75.2 27.8 75.4C28.0 75.6 28.2 76.1 28.3 76.5C28.4 76.9 28.7 77.5 28.9 77.9C29.4 79.0 29.3 82.6 28.8 83.7C28.6 84.0 28.4 84.5 28.3 84.8C28.3 85.1 28.0 85.5 27.8 85.8C27.6 86.1 27.2 86.5 27.0 86.7C26.8 87.0 26.5 87.4 26.4 87.6C26.0 88.2 24.0 90.3 22.1 92.2C21.7 92.6 20.8 93.5 20.2 94.2C19.5 94.9 18.9 95.5 18.7 95.6C18.6 95.7 18.2 96.1 17.9 96.5C17.2 97.3 16.9 97.5 16.6 97.2ZM47.1 95.8C46.7 95.7 45.9 95.6 45.4 95.6C44.8 95.5 44.4 95.4 44.1 95.2C43.9 95.0 43.4 94.8 43.1 94.7C42.5 94.4 40.3 92.3 39.7 91.5C39.1 90.8 38.4 89.9 37.9 89.3C37.5 88.8 37.2 88.2 37.4 88.1C37.5 88.0 38.5 88.3 39.2 88.7C39.7 88.9 40.1 89.1 40.4 89.1C40.7 89.1 41.5 89.1 42.2 89.2C43.3 89.4 43.6 89.4 44.8 89.2C45.5 89.1 46.3 89.0 46.7 89.0C47.2 89.0 47.4 88.9 47.7 88.6C48.0 88.4 48.3 88.3 48.7 88.2C49.0 88.2 49.3 88.0 49.5 87.8C49.7 87.7 50.1 87.4 50.4 87.3C51.5 86.8 53.0 85.6 53.3 85.0C53.4 84.8 53.7 84.6 53.9 84.5C54.2 84.4 54.6 84.0 55.2 83.2C55.7 82.5 56.3 81.8 56.5 81.6C56.7 81.4 56.9 81.0 57.0 80.8C57.1 80.5 57.3 80.2 57.5 80.0C57.7 79.8 57.9 79.4 58.0 79.2C58.2 78.9 58.3 78.7 58.4 78.6C58.5 78.6 58.6 78.3 58.8 78.0C58.9 77.7 59.1 77.4 59.3 77.2C59.5 77.0 59.7 76.7 59.7 76.6C59.8 76.3 60.2 75.5 60.8 74.5C61.3 73.7 61.3 73.2 60.7 73.2C60.4 73.2 58.9 74.1 57.2 75.4C56.5 76.0 54.5 78.0 54.4 78.3C54.3 78.4 54.2 78.7 54.1 78.8C53.5 79.7 53.0 81.3 52.9 82.7C52.8 84.5 52.5 84.4 51.2 82.5C50.4 81.4 49.9 80.6 49.4 80.1C49.2 79.9 49.0 79.4 48.9 79.1C48.8 78.8 48.5 78.3 48.4 78.0C47.9 77.3 47.9 74.8 48.4 74.0C48.5 73.7 48.7 73.2 48.8 72.8C48.9 72.5 49.2 72.1 49.3 71.9C49.5 71.7 49.9 71.1 50.3 70.6C51.2 69.6 53.0 68.1 53.9 67.6C54.1 67.5 54.6 67.2 55.0 66.9C55.4 66.6 56.6 66.0 57.7 65.4C60.1 64.3 60.2 64.2 61.0 63.8C61.6 63.4 62.0 63.2 63.6 62.1C63.9 61.9 64.1 61.7 64.1 61.7C64.1 61.6 64.3 61.5 64.5 61.4C64.7 61.3 64.9 61.0 65.0 60.8C65.1 60.6 65.3 60.4 65.5 60.4C65.8 60.3 65.8 60.3 66.6 61.4C66.8 61.7 67.2 62.1 67.3 62.3C67.5 62.5 67.8 62.9 68.0 63.2C68.4 63.8 68.9 64.5 69.7 65.5C70.0 65.9 70.3 66.3 70.4 66.5C70.8 67.0 70.8 67.3 70.4 68.6C70.2 69.2 70.0 70.1 69.9 70.5C69.6 71.6 69.0 73.3 68.9 73.7C68.8 73.9 68.6 74.3 68.6 74.6C68.5 74.9 68.3 75.3 68.2 75.6C68.0 75.9 67.8 76.4 67.8 76.7C67.7 77.0 67.5 77.4 67.4 77.6C67.2 77.8 67.0 78.2 67.0 78.5C66.9 78.7 66.7 79.2 66.5 79.4C66.3 79.7 66.2 79.9 66.2 80.0C66.2 80.3 65.9 81.0 65.7 81.3C65.5 81.5 65.3 81.8 65.2 82.1C65.1 82.3 64.9 82.7 64.8 82.9C64.6 83.1 64.4 83.5 64.3 83.7C64.2 84.0 64.0 84.3 63.9 84.4C63.8 84.5 63.6 84.9 63.4 85.2C63.3 85.6 63.1 85.9 63.0 86.0C63.0 86.0 62.8 86.3 62.6 86.7C62.4 87.0 62.1 87.4 62.0 87.5C61.9 87.7 61.7 87.9 61.6 88.1C61.1 89.1 58.1 92.3 57.1 92.9C56.9 93.0 56.5 93.3 56.3 93.5C56.1 93.7 55.8 93.8 55.8 93.8C55.7 93.8 55.4 94.0 55.2 94.2C54.9 94.4 54.5 94.6 54.2 94.6C54.0 94.7 53.5 94.9 53.2 95.1C52.7 95.4 52.5 95.5 51.7 95.5C51.2 95.6 50.3 95.7 49.7 95.8C48.5 96.0 48.3 96.0 47.1 95.8ZM34.8 85.1C34.7 85.0 34.5 84.7 34.2 84.3C34.0 84.0 33.6 83.4 33.4 83.1C33.1 82.7 32.8 82.3 32.7 82.1C32.6 81.8 32.3 81.4 32.1 81.2C31.9 80.9 31.7 80.6 31.7 80.6C31.7 80.5 31.5 80.2 31.3 79.8C31.0 79.4 30.9 79.1 30.8 78.6C30.8 78.2 30.7 77.6 30.6 77.1C30.5 76.5 30.5 75.9 30.7 74.9C30.9 72.3 31.0 71.9 31.3 71.5C31.4 71.3 31.6 70.8 31.7 70.5C31.8 70.2 32.0 69.8 32.2 69.6C32.3 69.4 32.5 69.1 32.6 68.9C32.7 68.7 32.9 68.3 33.0 68.1C33.2 67.9 33.5 67.6 33.6 67.3C33.7 67.1 33.9 66.8 34.0 66.7C34.1 66.6 34.5 66.1 35.0 65.6C36.1 64.0 36.5 63.6 37.3 62.7C37.8 62.2 38.3 61.6 38.5 61.4C38.8 61.1 39.8 60.0 40.9 58.9C43.7 56.1 45.0 54.5 46.0 52.8C46.2 52.3 46.6 51.7 46.8 51.5C47.0 51.2 47.2 50.9 47.2 50.6C47.3 50.4 47.5 50.0 47.7 49.7C48.1 49.0 48.3 46.9 48.1 45.8C47.9 44.7 48.5 44.3 49.0 45.3C49.1 45.5 49.4 45.9 49.5 46.1C49.9 46.6 51.1 48.2 51.6 49.1C51.8 49.4 52.1 49.9 52.4 50.2C52.6 50.5 52.8 50.9 52.8 51.2C52.9 51.5 53.0 52.0 53.1 52.3C53.6 54.4 51.7 59.2 49.2 62.1C48.9 62.3 48.7 62.7 48.5 62.8C48.1 63.3 46.8 64.7 44.0 67.7C41.0 70.9 40.1 71.9 39.1 73.3C38.9 73.6 38.7 73.8 38.6 73.9C38.5 73.9 38.3 74.2 38.2 74.5C38.0 74.8 37.8 75.1 37.7 75.2C37.6 75.3 37.4 75.6 37.3 76.0C37.2 76.3 37.0 76.7 36.8 76.9C36.7 77.1 36.5 77.4 36.5 77.7C36.4 77.9 36.2 78.3 36.1 78.7C35.8 79.2 35.7 79.5 35.6 80.3C35.6 80.8 35.5 81.6 35.4 82.0C35.3 82.7 35.3 83.0 35.5 83.6C35.7 84.8 35.4 85.6 34.8 85.1ZM26.7 68.1C26.6 68.0 26.4 67.7 26.2 67.4C26.1 67.1 25.7 66.5 25.3 66.0C24.9 65.5 24.4 64.7 24.1 64.3C23.8 63.8 23.4 63.3 23.2 63.1C23.0 62.9 22.8 62.5 22.8 62.2C22.7 62.0 22.5 61.6 22.3 61.3C22.1 61.1 21.8 60.7 21.7 60.5C21.6 60.3 21.5 60.1 21.4 60.1C21.4 60.1 21.3 60.0 21.3 59.9C21.3 59.7 21.4 59.7 21.9 59.9C22.4 60.3 22.6 60.1 22.6 59.0C22.6 58.2 22.7 57.9 22.9 57.5C23.3 56.6 23.9 55.7 24.1 55.4C24.3 55.2 24.6 54.9 24.7 54.7C25.7 53.4 28.6 50.7 32.7 47.4C35.8 45.0 39.0 41.2 39.0 40.1C39.0 39.9 39.1 39.6 39.3 39.2C39.9 38.0 39.9 36.6 39.3 35.6C39.2 35.3 39.0 34.9 38.9 34.7C38.9 34.3 38.9 34.3 39.3 34.3C39.7 34.3 39.7 34.4 40.0 34.9C40.1 35.2 40.3 35.6 40.4 35.7C40.6 35.8 40.8 36.1 41.0 36.4C41.3 37.0 41.5 37.3 42.6 38.9C43.3 39.9 43.5 40.3 44.2 41.8C44.6 42.8 44.6 42.8 44.6 44.5C44.6 46.3 44.6 46.3 43.9 47.6C43.5 48.5 43.0 49.3 42.5 50.0C41.1 51.7 40.4 52.3 37.8 54.5C37.3 54.9 36.5 55.5 36.0 56.0C35.5 56.4 34.7 57.1 34.3 57.4C33.6 58.0 32.2 59.4 31.6 60.0C31.5 60.1 31.3 60.3 31.2 60.4C30.2 61.2 28.6 63.3 28.3 64.1C28.2 64.4 27.9 64.9 27.8 65.2C27.6 65.6 27.5 65.9 27.5 66.7C27.5 68.1 27.3 68.5 26.7 68.1ZM55.6 62.3C55.6 62.2 55.6 62.1 55.7 62.1C55.8 62.0 55.9 61.7 56.0 61.2C56.2 60.8 56.4 60.3 56.6 60.0C56.8 59.8 56.9 59.6 56.9 59.5C56.9 59.1 57.2 57.9 57.4 57.5C58.1 56.1 58.1 50.5 57.4 49.1C57.3 48.8 57.1 48.2 57.0 47.8C57.0 47.4 56.8 46.9 56.7 46.7C56.5 46.5 56.3 46.1 56.3 45.8C56.2 45.6 56.0 45.1 55.8 44.9C55.6 44.6 55.4 44.2 55.3 43.9C55.1 43.5 54.5 42.6 53.0 40.6C52.1 39.4 50.1 37.4 45.6 33.1C38.1 25.8 36.4 23.1 35.7 17.3C35.5 15.6 35.5 14.6 35.7 13.5C35.8 13.0 35.9 12.4 35.9 12.1C35.9 11.6 35.9 11.3 36.5 9.5C36.8 8.5 36.8 8.5 38.8 6.5C39.9 5.4 40.9 4.3 41.1 4.2C41.3 4.0 42.0 3.4 42.6 2.8C43.3 2.2 44.0 1.6 44.2 1.5C44.4 1.4 44.8 1.2 45.0 1.0C45.3 0.8 45.8 0.7 46.0 0.6C46.3 0.6 46.9 0.4 47.3 0.3C48.4 -0.0 50.3 -0.0 51.9 0.3C52.5 0.4 53.4 0.6 53.8 0.7C54.2 0.7 54.7 0.9 55.0 1.1C55.2 1.2 55.7 1.4 56.1 1.5C56.5 1.6 56.9 1.8 57.1 2.0C57.3 2.1 57.7 2.4 58.0 2.5C59.3 3.1 61.4 5.0 62.6 6.5C63.1 7.1 63.3 7.5 63.7 8.3C63.8 8.5 64.0 8.9 64.1 9.1C64.6 10.2 64.8 13.1 64.5 15.1C64.2 16.4 64.2 16.4 63.6 17.0C62.9 17.8 62.7 17.8 62.9 17.0C63.3 14.4 62.5 11.3 60.8 9.0C60.4 8.5 58.2 6.3 58.0 6.3C58.0 6.3 57.7 6.1 57.5 5.9C57.2 5.7 56.8 5.4 56.6 5.3C56.5 5.3 56.2 5.1 56.1 5.0C56.0 4.9 55.7 4.7 55.4 4.5C55.0 4.4 54.5 4.2 54.2 4.0C53.9 3.9 53.5 3.7 53.2 3.6C52.9 3.5 52.4 3.4 52.2 3.3C51.4 2.9 47.6 2.4 46.5 2.6C43.3 3.1 42.3 3.6 41.8 5.0C41.3 6.5 41.4 12.6 42.0 14.0C42.1 14.3 42.2 14.9 42.3 15.2C43.2 18.3 46.3 22.3 53.2 28.7C55.6 30.9 58.4 33.8 59.0 34.6C60.0 35.9 61.7 38.6 61.8 39.2C61.9 39.4 62.1 39.8 62.2 40.1C62.4 40.5 62.6 41.0 62.7 41.4C62.8 41.7 63.0 42.3 63.1 42.6C63.5 43.5 63.6 45.2 63.5 48.3C63.5 50.9 63.5 50.9 63.1 51.9C62.9 52.5 62.6 53.2 62.6 53.4C62.5 53.7 62.3 54.1 62.2 54.4C62.0 54.6 61.9 55.0 61.8 55.2C61.4 56.1 59.8 58.6 59.1 59.3C58.8 59.5 58.2 60.2 57.7 60.7C57.2 61.3 56.6 61.8 56.4 61.9C56.2 62.0 56.0 62.2 56.0 62.3C55.9 62.5 55.6 62.6 55.6 62.3ZM20.3 59.2C20.3 59.2 20.1 58.9 19.9 58.5C19.6 57.9 18.2 55.8 17.7 55.2C17.3 54.8 16.5 53.4 16.3 52.9C16.3 52.7 16.1 52.2 15.9 51.9C15.5 51.0 15.4 49.3 15.8 48.4C15.9 48.0 16.1 47.4 16.3 47.0C16.9 45.2 20.0 41.9 22.2 40.5C23.2 39.9 26.7 37.4 27.4 36.9C27.9 36.5 28.3 36.1 28.5 36.0C28.8 35.8 29.4 35.2 30.4 34.1C31.3 33.1 31.6 32.6 31.8 32.2C31.9 32.0 32.1 31.6 32.3 31.4C32.4 31.3 32.6 30.8 32.7 30.5C32.8 30.1 32.9 29.6 33.1 29.4C33.3 28.9 33.4 26.7 33.2 26.1C33.1 25.6 34.3 26.9 34.8 27.7C35.0 28.1 35.4 28.8 35.7 29.2C36.7 30.4 37.1 31.1 37.2 31.4C37.3 31.6 37.5 31.9 37.7 32.1C38.1 32.6 38.8 33.6 38.8 33.9C38.8 34.0 38.6 34.2 38.4 34.4C38.1 34.7 38.1 34.7 38.1 35.8C38.1 37.0 38.1 37.1 37.1 39.1C36.6 40.2 34.5 42.4 33.2 43.5C31.7 44.5 31.2 44.9 30.8 45.2C30.6 45.4 29.8 45.8 29.2 46.2C28.0 47.0 25.6 48.7 24.9 49.4C24.3 50.0 22.9 51.6 22.7 51.8C22.7 51.9 22.5 52.2 22.4 52.3C22.2 52.5 22.0 52.8 21.9 53.1C21.8 53.4 21.5 53.8 21.4 54.0C21.2 54.3 21.1 54.7 21.0 55.0C21.0 55.4 20.9 55.9 20.8 56.3C20.8 56.7 20.8 57.1 20.8 57.7C21.0 59.0 20.8 59.6 20.3 59.2ZM13.9 37.8C13.8 37.6 13.7 37.3 13.6 36.4C13.5 35.1 13.5 34.8 13.2 34.1C12.5 32.2 12.9 30.6 14.0 30.9C14.2 31.0 16.0 30.7 17.2 30.4C17.4 30.4 17.9 30.3 18.1 30.3C18.5 30.2 18.8 30.1 19.0 29.9C19.4 29.5 19.4 29.6 18.9 26.7C18.5 23.6 18.5 23.6 20.5 23.5C21.4 23.4 21.9 23.3 22.4 23.1C22.8 22.9 23.3 22.7 23.6 22.6C24.5 22.3 25.7 21.4 26.6 20.4C27.5 19.4 27.6 19.3 27.8 19.6C28.1 19.8 28.2 21.7 28.2 23.7C28.2 25.5 28.2 25.5 27.8 26.3C26.7 28.3 24.7 29.6 22.6 29.9C20.9 30.2 20.5 30.4 20.3 30.8C20.1 31.2 20.2 32.4 20.6 33.8C21.2 36.1 21.1 36.9 20.1 36.9C19.9 36.9 19.3 37.0 18.9 37.0C18.4 37.1 17.5 37.3 16.8 37.3C15.9 37.4 15.4 37.5 15.0 37.7C14.4 38.1 14.2 38.1 13.9 37.8ZM54.6 22.7C52.5 22.3 50.2 20.6 49.8 19.1C49.7 18.8 49.4 18.3 49.3 18.0C48.8 17.3 48.8 15.1 49.3 14.3C49.4 14.0 49.6 13.4 49.7 13.1C49.9 12.5 50.3 12.0 50.6 12.0C50.9 12.0 51.0 12.5 50.9 13.7C50.7 16.8 53.9 20.3 57.2 20.5C58.3 20.6 60.1 20.4 60.6 20.1C62.1 19.3 61.3 21.0 59.7 21.9C58.2 22.9 56.4 23.1 54.6 22.7Z"
+
+
+def _mark(cls):
+    return (f'<svg class="{cls}" viewBox="0 0 70.7 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{_MARK_PATH}"/></svg>')
+
+
 def _ltr(x):
     """عزل اتجاه التاريخ/الرقم عشان ما يتقلبش وسط العربي"""
     return "\u2066" + str(x) + "\u2069"
@@ -781,6 +812,7 @@ _NUM_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|\d[\d,.]*%|\d{1,2}:\d{2})")
 
 def _bidi(html):
     """يحمي النسب والتواريخ والساعات من القلب داخل النص العربي"""
+    html = str(html).replace(" • ", "، ").replace(" — ", "، ")
     return "".join(p if p.startswith("<") else _NUM_RE.sub(r'<bdi dir="ltr">\1</bdi>', p)
                    for p in re.split(r"(<[^>]+>)", str(html)))
 
@@ -804,6 +836,11 @@ def chips(items):
 
 
 _SVG = {
+    "wand": '<path d="M4 20L15 9M13.500 7.500l3 3"/><path d="M18 3v4M16 5h4M7 4v3M5.500 5.500h3M19 14v3M17.500 15.500h3"/>',
+    "merge": '<path d="M6 4v4c0 4 6 4 6 8v4M18 4v4c0 4-6 4-6 8"/><path d="M9 17.500l3 3 3-3"/>',
+    "mobile": '<rect x="7" y="3" width="10" height="18" rx="2.200"/><path d="M11 18h2"/>',
+    "split": '<path d="M12 4v5M12 9c0 4-6 3-6 8v2M12 9c0 4 6 3 6 8v2"/><path d="M3.800 17L6 19.500 8.200 17M15.800 17l2.200 2.500 2.200-2.500"/>',
+    "list": '<rect x="4.500" y="4" width="15" height="17" rx="2"/><path d="M9 2.800h6v2.800H9zM8.500 11l1.200 1.200 2-2.200M14 11.200h2.500M8.500 16l1.200 1.200 2-2.200M14 16.200h2.500"/>',
     "phone": '<path d="M6 3h3.5l1.8 4.6-2.3 1.7a12 12 0 0 0 5.7 5.7l1.7-2.3L21 14.500V18a3 3 0 0 1-3.200 3A16 16 0 0 1 3 6.200 3 3 0 0 1 6 3z"/>',
     "check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.300l2.800 2.800L16.300 9.500"/>',
     "users": '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.500M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/>',
@@ -817,14 +854,14 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
 
 
-def _kpi_icon(label):
-    k = next((v for w_, v in _SVG_RULES if w_ in label), "folder")
+def _kpi_icon(label, k=None):
+    k = k or next((v for w_, v in _SVG_RULES if w_ in label), "folder")
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" '
             f'stroke-linejoin="round">{_SVG[k]}</svg>')
 
@@ -899,7 +936,7 @@ def _logo_banner(title, sub, badge="", bg=None):
     b = f'<div class="rp-badge">{badge}</div>' if badge else ""
     _html(f'<div class="rp-banner" style="background:{bg or PRIMARY}">'
           f'<img src="data:image/png;base64,{EJADA_LOGO_B64}" alt="إجادة"/>'
-          f'<div><div class="rp-t">{title}</div><div class="rp-s">{sub}</div></div>{b}</div>')
+          f'<div><div class="rp-t">{title}</div><div class="rp-s">{sub}</div></div>{b}{_mark("wm")}</div>')
 
 
 def glossary(items, title="معنى المصطلحات"):
@@ -1005,7 +1042,7 @@ def card(title=None):
 def donut(labels, values, colors, center=None, h=290):
     tot = sum(values) or 1
     fig = go.Figure(go.Pie(
-        labels=[_range_lab(x) for x in labels], values=values, hole=0.62, sort=False, direction="counterclockwise",
+        labels=[_range_lab(x) for x in labels], values=values, hole=0.68, domain=dict(x=[0.06, 0.94], y=[0.1, 0.94]), sort=False, direction="counterclockwise",
         marker=dict(colors=colors, line=dict(color=CARD, width=2)),
         # الشرايح الصغيرة نسبتها في الـ hover بس عشان الكتابة ما تتزاحمش
         text=[f"{v / tot * 100:.0f}%" if v / tot >= 0.06 else "" for v in values],
@@ -1013,7 +1050,7 @@ def donut(labels, values, colors, center=None, h=290):
         hovertemplate="%{label}: %{value:,} (%{percent})<extra></extra>",
     ))
     if center:
-        fig.add_annotation(text=center, x=0.5, y=0.5, showarrow=False, font=dict(size=24, color=INK, family=FONT))
+        fig.add_annotation(text=f"<b>{str(center).replace('<b>', '').replace('</b>', '')}</b>", x=0.5, y=0.52, showarrow=False, font=dict(size=28, color=INK, family=FONT))
     return style(fig, h)
 
 
@@ -1154,6 +1191,18 @@ def _fits(d):
 def df_view(d, height=380, progress_cols=None):
     # من غير صفوف فاضية تحت الجدول القصير
     kw = {} if height is None else {"height": min(height, 38 + 35 * max(1, len(d)))}
+    if d.columns.is_unique:   # خانة فاضية بدل كلمة None
+        d = d.copy()
+        for c in d.columns[[t == object for t in d.dtypes]]:
+            v = d[c].dropna()
+            if len(v) and v.map(lambda x: hasattr(x, "year")).all():
+                d[c] = d[c].map(lambda x: "" if pd.isna(x) else f"{x:%Y-%m-%d}")
+            elif len(v) < len(d) and v.map(lambda x: isinstance(x, str)).all():
+                d[c] = d[c].fillna("")
+        for c in d.select_dtypes("datetime").columns:
+            if d[c].isna().any():
+                f = "%Y-%m-%d" if (d[c].dropna() == d[c].dropna().dt.normalize()).all() else "%Y-%m-%d %H:%M"
+                d[c] = d[c].dt.strftime(f).fillna("")
     if not d.columns.is_unique:
         st.dataframe(d, hide_index=True, **kw, **_W)
         return
@@ -1365,9 +1414,9 @@ _GX_COLL_CANDS = ["Sales Person", "SalesPerson", "Collector", "اسم المحص
 
 
 def global_exclusion_ui():
-    """إعداد الاستبعاد التلقائي للصفحات ①–⑧ (الداشبوردين ليهم إعدادهم الخاص)"""
-    with st.expander("الاستبعاد التلقائي (Archive / PIM / Missing Documents / Hold)", expanded=False):
-        st.caption("بيتطبق على أي ملف بتفتحه في الصفحات ①–⑧: المحافظ دي بتتشال قبل أي حساب.")
+    """إعداد الاستبعاد التلقائي لأدوات النشاط والمحفظة (الداشبوردين ليهم إعدادهم الخاص)"""
+    with _pop(st, "الاستبعاد التلقائي"):
+        st.caption("محافظ Archive وPIM وMissing Documents وHold بتتشال قبل أي حساب، في كل أدوات النشاط والمحفظة.")
         c1, c2, c3 = st.columns([1, 2, 2])
         c1.checkbox("مفعّل", value=True, key="gx_on")
         c2.text_input("كلمات إضافية للاستبعاد (افصل بفاصلة)", key="gx_extra", placeholder="مثال: Legal, Closed")
@@ -1640,6 +1689,7 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
     .wrap{max-width:1320px;margin:0 auto;padding:22px}
     .ban{background:__GRAD__;color:#fff;border-radius:10px;padding:18px 24px;display:flex;align-items:center;gap:18px}
     .ban img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex-shrink:0}
+    .ban{position:relative;overflow:hidden}.ban .wm{position:absolute;left:34%;top:-62%;height:230%;color:#fff;opacity:.09;pointer-events:none}
     .ban h1{margin:0;font-size:24px;line-height:1.4} .ban p{margin:2px 0 0;opacity:.88}
     .ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:1px;background:#D9DFEC;border:1px solid #D9DFEC;border-radius:10px;overflow:hidden;margin:16px 0}
     .k{background:#fff;padding:16px 20px}
@@ -1661,7 +1711,7 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
         f"<title>{_h.escape(title)}</title>"
         '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">'
         f"<style>{css}</style><script>{get_plotlyjs()}</script></head><body><div class=\"wrap\">"
-        f'<div class="ban"><img src="data:image/png;base64,{EJADA_LOGO_B64}" alt="إجادة"/><div><h1>{_h.escape(title)}</h1><p>{_h.escape(sub)}</p></div></div>'
+        f'<div class="ban">{_mark("wm")}<img src="data:image/png;base64,{EJADA_LOGO_B64}" alt="إجادة"/><div><h1>{_h.escape(title)}</h1><p>{_h.escape(sub)}</p></div></div>'
         f'<div class="ks">{k}</div><div class="grid">{ch}</div>{nb}'
         f'<div class="ft">تم الإنشاء بواسطة لوحة متابعة التحصيل، شركة إجادة {_ltr(f"{datetime.today():%Y-%m-%d}")}</div>'
         "</div></body></html>"
@@ -1840,7 +1890,7 @@ def activity_page():
         if not auto["collector"]:
             auto["collector"] = pick(raw, ["Created by"], ["created by"])
         with _pop(c_set, "إعدادات الملف"):
-            st.markdown("**① الأعمدة المكتشفة** — عدّلها لو في غلط")
+            st.markdown("**الأعمدة المكتشفة** (عدّلها لو في غلط)")
             opts = ["— لا يوجد —"] + [c for c in raw.columns if c != "__المصدر__"]
             cols3 = st.columns(3)
             colmap = {}
@@ -1848,7 +1898,7 @@ def activity_page():
                 idx = opts.index(auto[k]) if auto[k] in opts else 0
                 v = cols3[i % 3].selectbox(label, opts, index=idx, key=f"dash_act_map_{k}")
                 colmap[k] = None if v == "— لا يوجد —" else v
-            st.markdown("**② الاستبعاد**")
+            st.markdown("**الاستبعاد**")
             port_cols = [colmap["portfolio"]] if colmap["portfolio"] else []
             names_sel, extra, req = exclusion_ui(raw, port_cols, colmap["collector"], "dash_act", boxed=False)
         if not colmap["collector"] or not colmap["notes"]:
@@ -2226,7 +2276,7 @@ def ptab_overview(ctx, res, today):
         dict(label="إجمالي الحالات", value=fmt_int(n), sub=f"بعد استبعاد <b>{ctx['n_raw'] - n:,}</b> صف", color=PRIMARY),
         dict(label="عدد المحصلين", value=str(df[sc].nunique()) if sc else "—", sub="أسماء محصلين صالحة فقط", color=ACCENT),
         dict(label="إجمالي المديونية", value=fmt_money(net_total), sub=f"{net_total:,.0f}", color=SECONDARY),
-        dict(label="حالات من غير ملاحظات", value=fmt_int(n - n_problem), sub=f"<b>{health:.1f}%</b> من المحفظة", color=GOOD if health >= 75 else (WARN if health >= 50 else BAD)),
+        dict(label="حالات من غير ملاحظات", value=fmt_int(n - n_problem), sub=f"<b>{health:.1f}%</b> من المحفظة"),
     ])
     grp("اللي محتاج تدخل فيه")
     kpi_row([
@@ -2302,7 +2352,7 @@ def ptab_neglect(ctx0, today, names_sel, extra, req):
         dict(label="حالات الإهمال", value=fmt_int(len(w)), sub=f"<b>{rpct(len(w), n_t)}%</b> من الحالات المستهدفة ({n_t:,})", color=C_NEG),
         dict(label="عدد المحصلين", value=str(w[sc].nunique()) if len(w) else "0", color=ACCENT),
         dict(label="متوسط أيام الإهمال", value=f"{w['فرق_الأيام'].mean():.1f}" if len(w) and w['فرق_الأيام'].notna().any() else "—",
-             sub=f"أقصى <b>{int(w['فرق_الأيام'].max())}</b> يوم" if len(w) and w['فرق_الأيام'].notna().any() else "", color=BAD),
+             sub=f"أقصى <b>{int(w['فرق_الأيام'].max())}</b> يوم" if len(w) and w['فرق_الأيام'].notna().any() else "", color=C_NEG),
         dict(label="مديونية الحالات المهملة", value=fmt_money(amt), sub=f"{amt:,.0f}", color=SECONDARY),
     ])
     if not len(w):
@@ -2321,7 +2371,7 @@ def ptab_neglect(ctx0, today, names_sel, extra, req):
         show(hbar(v, "s", "n", SECONDARY, max_rows=10))
     with b, card("متوسط أيام الإهمال لكل محصل"):
         g = w.groupby(sc)["فرق_الأيام"].mean().round(1).rename("avg").reset_index().rename(columns={sc: "المحصل"})
-        show(hbar(g, "المحصل", "avg", BAD, text_fmt="{:.1f}"))
+        show(hbar(g, "المحصل", "avg", C_NEG, text_fmt="{:.1f}"))
     summ = w.groupby(sc).agg(**{"عدد حالات الإهمال": (sc, "size"), "متوسط الأيام": ("فرق_الأيام", "mean")}).round(1).reset_index().sort_values("عدد حالات الإهمال", ascending=False)
     sec("تفاصيل الحالات")
     w_view = _detail_view(w, sc, extra_filter_key="pf_neg_filter")
@@ -2691,7 +2741,7 @@ def payments_page():
 
         auto = {k: pick(raw, ex, ct, exc) for k, _, ex, ct, exc in PAY_FIELDS}
         with _pop(c_set, "إعدادات الملف"):
-            st.markdown("**① الأعمدة المكتشفة** — عدّلها لو في غلط")
+            st.markdown("**الأعمدة المكتشفة** (عدّلها لو في غلط)")
             opts = ["— لا يوجد —"] + [c for c in raw.columns if c != "__المصدر__"]
             cols3 = st.columns(3)
             colmap = {}
@@ -2699,7 +2749,7 @@ def payments_page():
                 idx = opts.index(auto[k]) if auto[k] in opts else 0
                 v = cols3[i % 3].selectbox(label, opts, index=idx, key=f"dash_pay_map_{k}")
                 colmap[k] = None if v == "— لا يوجد —" else v
-            st.markdown("**② الاستبعاد**")
+            st.markdown("**الاستبعاد**")
             port_cols = [colmap["portfolio"]] if colmap["portfolio"] else []
             names_sel, extra, req = exclusion_ui(raw, port_cols, colmap["collector"], "dash_pay", boxed=False)
             drop_nonpos = st.checkbox("استبعاد المبالغ الصفر / السالبة (مرتجعات)", value=True, key="dash_pay_nonpos")
@@ -3385,21 +3435,21 @@ def assign_page():
 # ===================== الشاشة الرئيسية + التنقل =====================
 PAGES_DASH = [
     ("🗂️ داشبورد المحفظة", "🗂️", "داشبورد المحفظة",
-     "الإهمال • أخطاء الحالات • الوعود القائمة والمكسورة لكل محصل في شاشة واحدة، مع شيت Excel كامل.", "ملف المحفظة"),
+     "الإهمال وأخطاء الحالات والوعود لكل محصل في شاشة واحدة، مع شيت Excel كامل.", "ملف المحفظة"),
     ("📊 داشبورد النشاط", "📊", "داشبورد النشاط",
-     "تقرير مجمّع للمكالمات + أكتر الحالات (Sub State) + أداء المحصلين + إجراءات مقترحة.", "شيت النشاط"),
+     "المكالمات وأكتر الحالات تكرارًا وأداء المحصلين، ومعاها إجراءات مقترحة.", "شيت النشاط"),
     ("💵 داشبورد السدادات", "💵", "داشبورد السدادات",
-     "إجمالي التحصيل لكل محصل ويوم بيوم + أكبر السدادات والمدينين المتكررين.", "شيت السدادات"),
+     "التحصيل لكل محصل ويوم بيوم، وأكبر السدادات والمدينين المتكررين.", "شيت السدادات"),
 ]
 PAGES_TOOLS = [
-    ("① معالجة الشيت", "①", "معالجة الشيت", "تصنيف الشيت الخام + الوقت ومدة المكالمة + تمييز الدبليكات."),
+    ("① معالجة الشيت", "①", "معالجة الشيت", "بيصنّف الشيت الخام ويحسب مدة المكالمة ويميّز الدبليكات."),
     ("② لوحة التحليل", "②", "لوحة التحليل", "لوحة تحليل جاهزة للسكرين شوت من شيت النشاط بعد المراجعة."),
     ("③ دمج الشيتات + Pivot", "③", "دمج الشيتات + Pivot", "دمج أي عدد من شيتات النشاط في شيت واحد مع Pivot Table."),
     ("④ الوعود", "④", "الوعود", "الوعود القائمة والمكسورة من ملف المحفظة."),
-    ("⑤ الإهمال", "⑤", "الإهمال", "تقرير الإهمال ومتابعته."),
-    ("⑥ الجدولة المتعثرة", "⑥", "الجدولة المتعثرة", "جدولة منتظمة (≤60 يوم) أو متعثرة (>60) حسب آخر سداد."),
-    ("⑦ أخطاء الحالات", "⑦", "أخطاء الحالات", "تعارض Sub State مع Payment / Net Amount."),
-    ("⑧ التوزيع", "⑧", "التوزيع", "توزيع الحالات على المحصلين."),
+    ("⑤ الإهمال", "⑤", "الإهمال", "الحالات اللي محدش تابعها، ومتابعة اللي اتغطى منها."),
+    ("⑥ الجدولة المتعثرة", "⑥", "الجدولة المتعثرة", "منتظمة لحد 60 يوم من آخر سداد، وبعدها متعثرة."),
+    ("⑦ أخطاء الحالات", "⑦", "أخطاء الحالات", "حالات متعارضة مع السداد أو المبلغ المتبقي."),
+    ("⑧ التوزيع", "⑧", "التوزيع", "عدد الحالات والمديونية عند كل محصل."),
     ("⑨ تنظيف أرقام الهواتف", "⑨", "تنظيف أرقام الهواتف", "يظبط عمود الأرقام لصيغة 5xxxxxxxx ويشيل الصفوف اللي رقمها غلط أو فاضي."),
     ("⑩ ظبط شيت الإسناد", "⑩", "ظبط شيت الإسناد", "يوحّد نوع المطالبة ويظبط الهويات والجوالات ورقم الحادث، ويجهّز الملف للرفع."),
 ]
@@ -3415,10 +3465,10 @@ def _jump():
 
 
 def _label(key):
-    """اسم الصفحة للعرض من غير الإيموجي (المفتاح نفسه زي ما هو)"""
+    """اسم الصفحة للعرض من غير الإيموجي والأرقام (المفتاح نفسه زي ما هو)"""
     if key == "home":
         return "الرئيسية"
-    return re.sub(r"^[^\w①-⑳]+", "", key).strip()
+    return re.sub(r"^[\W\d①-⑳]+", "", key).strip()
 
 
 # وصف كل صفحة تحت عنوانها
@@ -3439,9 +3489,9 @@ PAGE_HELP = {
 }
 
 
-def page_head(mode):
+def page_head(mode, today=True):
     help_ = next((v for k, v in PAGE_HELP.items() if mode.startswith(k) or mode.endswith(k)), "")
-    _html(f'<div class="pg"><div><div class="pg-t">{_label(mode)}</div><div class="pg-d">{help_}</div></div>{_today_txt()}</div>')
+    _html(f'<div class="pg"><div><div class="pg-t">{_label(mode)}</div><div class="pg-d">{help_}</div></div>{_today_txt() if today else ""}</div>')
 
 
 def _preview(i):
@@ -3477,15 +3527,16 @@ def _today_txt():
 def _home_group(title, sub, key, pages, start):
     _html(f'<div class="home-g"><b>{title}</b><span>{sub}</span></div>')
     with _box(key):
-        for col, (j, (page, num, name, desc)) in zip(st.columns(len(pages)), enumerate(pages, start=start)):
+        for col, (j, (page, _num, name, desc)) in zip(st.columns(len(pages)), enumerate(pages, start=start)):
             with col, _box(f"hcard_t{j}"):
-                _html(f'<div class="ht-t"><span>{num}</span> {name}</div><div class="ht-d">{desc}</div>')
+                _html(f'<div class="ht-t"><i>{_kpi_icon("", _TOOL_SVG[j])}</i>{name}</div><div class="ht-d">{desc}</div>')
                 st.button("فتح", key=f"open_t{j}", on_click=_go, args=(page,))
 
 
 def render_home():
-    _html('<div class="pg"><div><div class="pg-t">لوحة متابعة التحصيل</div>'
-          f'<div class="pg-d">اختار القسم حسب الملف اللي معاك وارفعه جواه، والنتيجة بتطلع جاهزة.</div></div>{_today_txt()}</div>')
+    _html(f'<div class="hero">{_mark("hero-m")}<div class="hero-t">معاك أنهي ملف النهارده؟</div>'
+          '<div class="hero-d">ارفع الملف في القسم بتاعه، والنتيجة بتطلع جاهزة للمتابعة أو الإرسال.</div>'
+          f'<div class="hero-x">{_today_txt()}</div></div>')
     with _box("home_dash"):
         for col, (i, (key, _icon, title, desc, needs)) in zip(st.columns(3), enumerate(PAGES_DASH)):
             with col, _box(f"hcard_d{i}"):
@@ -3497,7 +3548,10 @@ def render_home():
     _home_group("تجهيز الملفات", "قبل الرفع على النظام أو الاتصال", "home_tools_gen", PAGES_TOOLS[8:], 8)
 
 
-_NAV_ICONS = {"home": "home", "داشبورد المحفظة": "folder_open", "داشبورد النشاط": "call", "داشبورد السدادات": "payments"}
+_TOOL_SVG = ["wand", "rate", "merge", "cal", "clock", "doc", "alert", "split", "mobile", "list"]
+_NAV_ICONS = {"معالجة الشيت": "auto_fix_high", "لوحة التحليل": "monitoring", "دمج الشيتات + Pivot": "merge", "الوعود": "event_available",
+              "الإهمال": "schedule", "الجدولة المتعثرة": "calendar_month", "أخطاء الحالات": "rule", "التوزيع": "groups",
+              "تنظيف أرقام الهواتف": "phone_iphone", "ظبط شيت الإسناد": "assignment", "home": "home", "داشبورد المحفظة": "folder_open", "داشبورد النشاط": "call", "داشبورد السدادات": "payments"}
 
 
 def render_sidebar(mode):
@@ -3509,7 +3563,7 @@ def render_sidebar(mode):
         st.button(lab, key=f"nav_{k}", on_click=_go, args=(page,), type="primary" if page == mode else "secondary", **kw, **_W)
 
     with st.sidebar:
-        _html(f'<div class="sb-brand"><img src="data:image/png;base64,{EJADA_LOGO_B64}" alt="إجادة"/>'
+        _html(f'<div class="sb-brand">{_mark("sb-m")}'
               '<div><div class="sb-t">متابعة التحصيل</div><div class="sb-s">إجادة لتحصيل الديون</div></div></div>')
         item("home", "home")
         _html('<div class="sb-g">الداشبوردات</div>')
@@ -3532,7 +3586,7 @@ def render_top_bar(mode):
     with _box("topbar"):
         c1, c2 = _cols([2, 1.4])
         c1.markdown(
-            f'<div class="brand"><img src="data:image/png;base64,{EJADA_LOGO_B64}" alt="إجادة"/>'
+            f'<div class="brand">{_mark("sb-m")}'
             '<div><div class="brand-t">متابعة التحصيل</div><div class="brand-s">إجادة لتحصيل الديون</div></div></div>',
             unsafe_allow_html=True)
         st.session_state["nav_jump"] = mode
@@ -3548,10 +3602,15 @@ render_top_bar(mode)
 if mode == "home":
     render_home()
     st.stop()
-page_head(mode)
-if not mode.endswith(("داشبورد المحفظة", "داشبورد النشاط", "داشبورد السدادات")):
-    if not mode.startswith(("⑨", "⑩")):   # تجهيز الملفات بيشتغل على كل الصفوف من غير استبعاد محافظ
+if mode in [p[0] for p in PAGES_TOOLS[:8]]:
+    _h1, _h2 = _cols([4, 1.15])
+    with _h1:
+        page_head(mode, today=False)
+    with _h2:
         global_exclusion_ui()
+    _CARD_N[0] = 0
+else:   # الداشبوردات ليها إعداداتها، وتجهيز الملفات بيشتغل على كل الصفوف من غير استبعاد
+    page_head(mode)
     _CARD_N[0] = 0
 
 # ============================================================
@@ -3721,7 +3780,7 @@ elif mode.startswith("①"):
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     **_DL, **_W
                 )
-            st.info("بعد ما تراجع الشيت وتمسح الدبليكات اللي عايزها، ارجع للمرحلة ② وارفع الشيت النهائي للتحليل.")
+            st.info("بعد ما تراجع الشيت وتمسح الدبليكات اللي عايزها، افتح «لوحة التحليل» وارفع الشيت النهائي للتحليل.")
 
 # ============================================================
 # المرحلة 2: التحليل فقط
@@ -4829,12 +4888,11 @@ elif mode.startswith("④"):
             work = work[due_dates.apply(lambda d: d is not None and d < today)].copy()
             mode_txt = f"تاريخ المتابعة قبل اليوم (< {today})"
         st.info(f"{mode_txt} | الشيت: {sheet}")
-        k1, k2, k3 = st.columns(3)
-        k1.metric(label, f"{len(work):,}")
+        _k = [dict(label=label, value=f"{len(work):,}", color=GOOD if due_mode == "today" else VIOLET)]
         if net_col:
             net_sum = pd.to_numeric(work[net_col], errors="coerce").fillna(0).sum()
-            k2.metric("إجمالي المديونية", f"{net_sum:,.0f}")
-        k3.metric("عدد المحصلين", f"{work[sales_col].nunique()}")
+            _k.append(dict(label="إجمالي المديونية", value=f"{net_sum:,.0f}"))
+        kpi_row(_k + [dict(label="عدد المحصلين", value=f"{work[sales_col].nunique()}")])
         if len(work) == 0:
             st.warning("لا توجد نتائج بهذه الفلاتر")
             return
@@ -4990,16 +5048,13 @@ elif mode.startswith("⑤"):
                     f"بعد استبعاد متابعته اليوم: **{after_due:,}** ← أكتر من 7 أيام: **{after_days:,}**"
                 )
 
-                c1, c2, c3, c4 = st.columns(4)
-                c1.metric("حالات الإهمال", f"{len(work):,}")
-                c2.metric("عدد المحصلين", f"{work[sales_col].nunique() if len(work) else 0}")
+                _k = [dict(label="حالات الإهمال", value=f"{len(work):,}", color=WARN),
+                      dict(label="عدد المحصلين", value=f"{work[sales_col].nunique() if len(work) else 0}")]
                 if net_col and len(work):
-                    c3.metric(
-                        "إجمالي المديونية",
-                        f"{pd.to_numeric(work[net_col], errors='coerce').fillna(0).sum():,.0f}",
-                    )
+                    _k.append(dict(label="إجمالي المديونية", value=f"{pd.to_numeric(work[net_col], errors='coerce').fillna(0).sum():,.0f}"))
                 if len(work) and "فرق_الأيام" in work.columns:
-                    c4.metric("متوسط فرق الأيام", f"{pd.to_numeric(work['فرق_الأيام'], errors='coerce').mean():.1f}")
+                    _k.append(dict(label="متوسط أيام الإهمال", value=f"{pd.to_numeric(work['فرق_الأيام'], errors='coerce').mean():.1f}", sub="يوم", color=WARN))
+                kpi_row(_k)
 
                 if len(work) == 0:
                     st.warning("لا توجد حالات إهمال بهذه الشروط")
@@ -5076,10 +5131,9 @@ elif mode.startswith("⑤"):
 
             covered = int((result["حالة_التغطية"] == "تم التغطية").sum())
             not_cov = int((result["حالة_التغطية"] == "لم يتم التغطية").sum())
-            a, b, c = st.columns(3)
-            a.metric("إجمالي الحالات", f"{len(result):,}")
-            b.metric("تم التغطية", f"{covered:,}")
-            c.metric("لم يتم التغطية", f"{not_cov:,}")
+            kpi_row([dict(label="إجمالي الحالات", value=f"{len(result):,}"),
+                     dict(label="تم التغطية", value=f"{covered:,}", bar=rpct(covered, len(result)), color=GOOD),
+                     dict(label="لم يتم التغطية", value=f"{not_cov:,}", bar=rpct(not_cov, len(result)), color=BAD)])
             df_show(result)
             _ops_to_excel_download(
                 {"متابعة الإهمال": result},
@@ -5123,11 +5177,10 @@ elif mode.startswith("⑥"):
         sched["حالة_الجدولة"] = sched["أيام_منذ_آخر_سداد"].map(
             lambda d: "منتظمة" if d is not None and d <= 60 else ("متعثرة" if d is not None else "بدون سداد")
         )
-        a, b, c, d = st.columns(4)
-        a.metric("إجمالي الجدولة", f"{len(sched):,}")
-        b.metric("منتظمة", f"{int((sched['حالة_الجدولة']=='منتظمة').sum()):,}")
-        c.metric("متعثرة", f"{int((sched['حالة_الجدولة']=='متعثرة').sum()):,}")
-        d.metric("بدون سداد", f"{int((sched['حالة_الجدولة']=='بدون سداد').sum()):,}")
+        _st = sched["حالة_الجدولة"].value_counts()
+        kpi_row([dict(label="إجمالي الجدولة", value=f"{len(sched):,}")] + [
+            dict(label=t, value=f"{int(_st.get(t, 0)):,}", bar=rpct(int(_st.get(t, 0)), len(sched)), color=c_)
+            for t, c_ in (("منتظمة", GOOD), ("متعثرة", BAD), ("بدون سداد", WARN))])
         df_show(sched.head(100))
         _ops_to_excel_download({"الجدولة": sched}, f"EJADA_schedule_{today}.xlsx")
 
@@ -5271,7 +5324,7 @@ elif mode.startswith("⑦"):
                 st.stop()
             df, _who = collector_filter(df, "flt_case")
             err_df = _detect_errors_df(df, sub_col, pay_col, net_col)
-            st.metric("عدد الأخطاء", f"{len(err_df):,}")
+            kpi_row([dict(label="عدد الأخطاء", value=f"{len(err_df):,}", sub=f"<b>{rpct(len(err_df), len(df))}%</b> من الملف", color=BAD)])
             with st.expander("تصنيف الحالات الموجودة في الملف"):
                 d = df[sub_col].astype(str).str.strip().value_counts().reset_index()
                 d.columns = ["Sub State", "العدد"]
@@ -5424,11 +5477,8 @@ elif mode.startswith("⑦"):
             n_missing = int((follow_df["حالة_المتابعة"] == "غير موجود في المحفظة الجديدة").sum()) if len(follow_df) else 0
             n_new = len(new_only_df)
 
-            a, b, c, d = st.columns(4)
-            a.metric("تم تغير الحالة", f"{n_fixed:,}")
-            b.metric("لم يتم تغيير الحالة", f"{n_same:,}")
-            c.metric("أخطاء جديدة", f"{n_new:,}")
-            d.metric("غير موجود بالمحفظة", f"{n_missing:,}")
+            kpi_row([dict(label="تم تغير الحالة", value=f"{n_fixed:,}", color=GOOD), dict(label="لم يتم تغيير الحالة", value=f"{n_same:,}", color=BAD),
+                     dict(label="أخطاء جديدة", value=f"{n_new:,}", color=WARN), dict(label="غير موجود بالمحفظة", value=f"{n_missing:,}")])
 
             st.markdown("##### نتيجة المتابعة")
             df_show(combined)
