@@ -817,7 +817,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -2846,6 +2846,474 @@ def phone_page():
             st.caption("مفيش صفوف اتشالت.")
 
 
+# ===================== ⑩ ظبط شيت الإسناد =====================
+ASG_PHONE_DEFAULT = "0500000000"
+ASG_TRAFFIC, ASG_NAJM = "مرور NO", "نجم NO"
+_DEB = r"d[ei]+[bp]\w*t\w*r|ديبيتور|سائق"
+_TEL = r"phone|mobile|tel|جوال|هاتف|موبايل|تليفون"
+_INS = r"insured|مؤمن|مومن"
+# (المفتاح، الاسم، لازم يطابق كل دول، وما يطابقش ده)
+ASG_FIELDS = [
+    ("type", "نوع المطالبة", [r"نوع.*(مطالب|طالب)|claim.*type|type.*claim"], None),
+    ("drv_id", "هوية السائق (Debitor)", [_DEB], _TEL + r"|name|اسم|type|نوع|رخص|address|عنوان|رقم السائق"),
+    ("drv_ph", "جوال السائق (Debitor Phone)", [_DEB, _TEL + r"|رقم السائق"], r"هوي|name|اسم"),
+    ("ins_id", "هوية المؤمن", [_INS, r"هوي|\bid\b|identity"], _TEL),
+    ("ins_ph", "رقم المؤمن (الجوال)", [_INS, _TEL + r"|رقم"], r"هوي|\bid\b|identity|name|اسم|وثيق|policy|مطالب|claim"),
+    ("amount", "مبلغ المطالبة", [r"مبلغ|amount|قيمه المطالب"], r"مسدد|مدفوع|paid|متبقي"),
+    ("acc", "رقم الحادث", [r"حادث|accident", r"رقم|\bno\b|num|#"], r"تاريخ|date|نوع|مكان|مدين|سبب"),
+    ("traffic", ASG_TRAFFIC, [r"مرور|traffic", r"\bno\b|رقم"], r"تاريخ|date|حادث"),
+    ("najm", ASG_NAJM, [r"نجم|najm", r"\bno\b|رقم"], r"تاريخ|date|حادث"),
+]
+# أعمدة قالب الرفع اللي بتتملي لوحدها لو موجودة في الشيت
+ASG_EXTRA = [
+    ("acct", "رقم الحساب", [r"^رقم الحساب$|account n"], None),
+    ("opp", "opportunity", [r"opportunity"], None),
+    ("pct", "نسبة الخطأ", [r"نسبه.*خطا"], None),
+    ("car3", "سيارة الطرف الثالث", [r"سياره.*(ثالث|رجوع)"], None),
+    ("plate3", "لوحة الطرف الثالث", [r"لوحه.*(ثالث|رجوع)"], None),
+    ("carI", "سيارة المؤمن", [r"سياره.*مؤمن"], None),
+    ("plateI", "لوحة المؤمن", [r"لوحه.*مؤمن"], None),
+    ("debt", "أصل المديونية", [r"اصل.*مديوني"], None),
+    ("adate", "تاريخ الاسناد", [r"تاريخ.*اسناد"], None),
+    ("cno", "رقم المطالبة من الشركة", [r"رقم المطالبه.*(شركه|الام)"], None),
+    ("pfn", "Portfolio Name", [r"portfolio name"], None),
+    ("pfs", "Portfolio Sector", [r"portfolio sector"], None),
+    ("pf", "Portfolio", [r"^portfolio$"], None),
+    ("sp", "salesperson", [r"sales ?person"], None),
+    ("team", "Sales Teams", [r"sales teams?"], None),
+]
+# بيانات كل شركة في قالب الرفع: (Portfolio، Portfolio Name، Portfolio Sector، Sales Teams)
+ASG_COMPANIES = {
+    "سايكو": ("سايكو", "Insurance II سايكو", "التامين", "saico"),
+    "شركة تانية": ("", "", "التامين", ""),
+}
+
+
+def _asg_norm(x):
+    x = re.sub(r"[أإآ]", "ا", str(x)).replace("ة", "ه").replace("ى", "ي").replace("ـ", "")
+    return re.sub(r"[\s_./\\-]+", " ", x).strip().lower()
+
+
+def asg_guess(headers, fields=None, used=()):
+    """بيقترح العمود المناسب لكل حقل (رقم العمود أو None)"""
+    out, used = {}, set(used)
+    names = [_asg_norm(h) for h in headers]
+    for key, _lab, must, avoid in fields or ASG_FIELDS:
+        hit = next((i for i, n in enumerate(names) if i not in used and all(re.search(m, n) for m in must)
+                    and not (avoid and re.search(avoid, n))), None)
+        out[key] = hit
+        if hit is not None:
+            used.add(hit)
+    return out
+
+
+def _asg_blank(v):
+    if v is None or (not isinstance(v, str) and pd.isna(v)):
+        return True
+    return str(v).replace("\u00a0", " ").strip().lower() in ("", "-", "–", "—", "nan", "none", "null", "n/a", "#n/a")
+
+
+def _asg_text(v):
+    """نص نضيف: أرقام إنجليزي، من غير مسافات زيادة ولا .0 بتاعة Excel"""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    t = str(v).translate(_AR_NUM).replace("\u00a0", " ").strip()
+    t = re.sub(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", t)
+    return re.sub(r"^(\d+)\.0+$", r"\1", t)
+
+
+def asg_phone(v):
+    """بيرجع الجوال بصيغة 0xxxxxxxxx (10 أرقام) أو None لو مش مظبوط"""
+    def one(t):
+        d = re.sub(r"\D", "", t).lstrip("0")
+        if d.startswith("966") and len(d) > 9:
+            d = d[3:].lstrip("0")
+        return "0" + d if len(d) == 9 else None
+    t = _asg_text(v)
+    # لو الخلية فيها أكتر من رقم ناخد أول رقم مظبوط
+    return one(t) or next((p for p in map(one, re.split(r"[/\\,;،|\n]+", t)) if p), None)
+
+
+def asg_id(v):
+    """بيرجع الهوية لو 10 أرقام بالظبط، غير كده None"""
+    t = re.sub(r"[\s-]", "", _asg_text(v))
+    return t if re.fullmatch(r"[0-9]{10}", t) else None
+
+
+def asg_type(v):
+    n = _asg_norm(v)
+    if "رجوع" in n:
+        return "حق رجوع"
+    if "افراد" in n or n == "فرد" or re.search(r"طرف.*(ثالث|تالت)", n):
+        return "افراد"
+    return None
+
+
+@st.cache_data(show_spinner=False)
+def asg_read(file_bytes, sheet):
+    """بيقرا الشيت زي ما هو ويحدد صف العناوين لوحده. بيرجع (العناوين، الصفوف، رقم صف العناوين)"""
+    if file_bytes[:2] == b"PK":
+        # شيتات الإسناد ساعات بيبقى فيها مليون صف فاضي تحت البيانات، فبنقف بعد 1000 صف فاضي ورا بعض
+        from openpyxl import load_workbook
+        ws = load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True)[sheet]
+        rows, idle = [], 0
+        for r in ws.iter_rows(values_only=True):
+            idle = idle + 1 if all(x is None for x in r) else 0
+            if idle > 1000:
+                break
+            rows.append(list(r))
+        width = max((len(r) for r in rows), default=0)
+        raw = pd.DataFrame([r + [None] * (width - len(r)) for r in rows], dtype=object)
+    else:
+        raw = pd.read_excel(io.BytesIO(file_bytes), sheet_name=sheet, header=None, dtype=object)
+    if raw.empty:
+        return [], raw, 0
+    # صف العناوين = أكتر صف في أول 15 صف بيتعرف على أعمدة الإسناد
+    score = [sum(x is not None for x in asg_guess(["" if _asg_blank(c) else c for c in raw.iloc[i]]).values())
+             for i in range(min(15, len(raw)))]
+    h = int(np.argmax(score)) if max(score) >= 2 else 0
+    body = raw.iloc[h + 1:]
+    body = body[~body.apply(lambda r: all(_asg_blank(x) for x in r), axis=1)] if len(body) else body
+    keep = [j for j in raw.columns if not _asg_blank(raw.iat[h, j]) or not body[j].map(_asg_blank).all()]
+    heads = ["" if _asg_blank(raw.iat[h, j]) else str(raw.iat[h, j]) for j in keep]
+    body = body[keep]
+    body.columns = range(len(keep))
+    return heads, body, h
+
+
+@st.cache_data(show_spinner=False)
+def asg_process(heads, body, cmap, drop_bad_id, drop_bad_phone, extra=None, conf=None):
+    """تطبيق قواعد الإسناد. بيرجع (العناوين، الجاهز، المستبعد، المراجعة، عدد التعديلات لكل قاعدة)"""
+    heads, df = list(heads), body.copy().astype(object)
+    c = dict(cmap)
+    for key, name in (("traffic", ASG_TRAFFIC), ("najm", ASG_NAJM)):
+        if c.get("acc") is not None and c.get(key) is None:
+            c[key] = len(heads)
+            df[c[key]] = None
+            heads.append(name)
+    log, review, drop = {}, [], {}
+    x, conf = {k: v for k, v in (extra or {}).items() if v is not None}, conf or {}
+
+    def hit(rule, n=1):
+        if n:
+            log[rule] = log.get(rule, 0) + n
+
+    def note(i, field, val, msg):
+        review.append({"رقم الصف في الملف": i + 1, "العمود": field, "القيمة الأصلية": "" if _asg_blank(val) else _asg_text(val), "الملاحظة": msg})
+
+    label = {k: lab for k, lab, _m, _a in ASG_FIELDS}
+
+    def each(key, fn):
+        if c.get(key) is not None:
+            df[c[key]] = pd.Series([fn(i, v) for i, v in df[c[key]].items()], index=df.index, dtype=object)
+
+    def f_type(i, v):
+        if _asg_blank(v):
+            note(i, label["type"], v, "نوع المطالبة فاضي")
+            return v
+        t = asg_type(v)
+        if t is None:
+            note(i, label["type"], v, "نوع غير معروف، اتساب زي ما هو")
+            return v
+        hit("توحيد نوع المطالبة", int(t != str(v)))
+        return t
+
+    def f_id(key, blank):
+        def f(i, v):
+            if _asg_blank(v):
+                hit(f"{label[key]}: فاضي اتحط -", int(blank == "-"))
+                return blank
+            t = asg_id(v)
+            if t:
+                return t
+            if drop_bad_id:
+                drop.setdefault(i, []).append(f"{label[key]} مش 10 أرقام ({_asg_text(v)})")
+                return v
+            note(i, label[key], v, "مش 10 أرقام، الخانة اتفرّغت")
+            hit(f"{label[key]}: قيمة غلط اتشالت")
+            return blank
+        return f
+
+    def f_phone(key):
+        def f(i, v):
+            if _asg_blank(v):
+                hit(f"{label[key]}: فاضي اتحط {ASG_PHONE_DEFAULT}")
+                return ASG_PHONE_DEFAULT
+            t = asg_phone(v)
+            if t is None:
+                if drop_bad_phone:
+                    drop.setdefault(i, []).append(f"{label[key]} طوله غلط ({_asg_text(v)})")
+                    return v
+                note(i, label[key], v, f"طول الرقم غلط، اتحط {ASG_PHONE_DEFAULT}")
+                hit(f"{label[key]}: رقم غلط اتحط {ASG_PHONE_DEFAULT}")
+                return ASG_PHONE_DEFAULT
+            if t[1] != "5":
+                note(i, label[key], v, "طوله صح بس مش بيبدأ بـ 05، اتساب زي ما هو")
+            hit(f"{label[key]}: اتظبطت الصيغة", int(t != _asg_text(v)))
+            return t
+        return f
+
+    def f_amount(i, v):
+        if _asg_blank(v):
+            hit("مبلغ المطالبة: فاضي اتحط 0")
+            note(i, label["amount"], v, "المبلغ فاضي، اتحط 0. كمّله لو معاك")
+            return 0
+        if isinstance(v, str):
+            t = re.sub(r"[,٬\s]|ريال|ر\.س\.?|sar|sr", "", _asg_text(v).replace("٫", "."), flags=re.I)
+            try:
+                x = float(t)
+                return int(x) if x.is_integer() else x
+            except ValueError:
+                note(i, label["amount"], v, "المبلغ مش رقم، اتساب زي ما هو")
+        return v
+
+    each("type", f_type)
+    each("drv_id", f_id("drv_id", None))
+    each("ins_id", f_id("ins_id", "-"))
+    each("drv_ph", f_phone("drv_ph"))
+    each("ins_ph", f_phone("ins_ph"))
+    each("amount", f_amount)
+
+    if c.get("acc") is not None:
+        cols = {k: df[c[k]].tolist() for k in ("traffic", "najm")}
+        for pos, (i, v) in enumerate(df[c["acc"]].items()):
+            if _asg_blank(v):
+                note(i, label["acc"], v, "رقم الحادث فاضي")
+                continue
+            t = _asg_text(v)
+            k = "traffic" if t[0].isdigit() else ("najm" if t[0].isalpha() else None)
+            if k is None:
+                note(i, label["acc"], v, "مش بيبدأ برقم ولا حرف، ما اتوزّعش")
+                continue
+            old = cols[k][pos]
+            if not _asg_blank(old) and _asg_text(old) != t:
+                note(i, label[k], old, f"كان فيه رقم مختلف، واتكتب مكانه رقم الحادث {t}")
+            cols[k][pos] = v if isinstance(v, int) else t
+            hit(f"رقم الحادث اتنقل لـ {label[k]}")
+        for k, vals in cols.items():
+            df[c[k]] = pd.Series(vals, index=df.index, dtype=object)
+
+    # ---- أعمدة قالب الرفع ----
+    def fill(key, values, rule, only_blank=True):
+        """بيملا العمود بالقيم (سلسلة أو قيمة ثابتة)"""
+        if key not in x:
+            return
+        old = df[x[key]]
+        new = values if isinstance(values, pd.Series) else pd.Series([values] * len(df), index=df.index, dtype=object)
+        take = ~new.map(_asg_blank) & (old.map(_asg_blank) if only_blank else True)
+        df[x[key]] = old.where(~take, new)
+        hit(rule, int(take.sum()))
+
+    if "pct" in x:
+        def f_pct(v):
+            if isinstance(v, (int, float)) and not pd.isna(v) and 0 < v <= 1:
+                return int(round(v * 100)) if abs(v * 100 - round(v * 100)) < 1e-9 else v * 100
+            return v
+        new = df[x["pct"]].map(f_pct).astype(object)
+        hit("نسبة الخطأ: اتحولت من 1 لـ 100", int(sum(a is not b and a != b for a, b in zip(new, df[x["pct"]]))))
+        df[x["pct"]] = new
+    if "car3" in x:
+        fill("carI", df[x["car3"]], "سيارة المؤمن: اتنقلت من سيارة الطرف الثالث")
+    if "plate3" in x:
+        fill("plateI", df[x["plate3"]], "لوحة المؤمن: اتنقلت من لوحة الطرف الثالث")
+    if "opp" in x:
+        fill("cno", df[x["opp"]], "رقم المطالبة من الشركة: اتنقل من opportunity")
+        dup = df[x["opp"]].map(lambda v: "" if _asg_blank(v) else _asg_text(v))
+        for i in dup[dup.ne("") & dup.duplicated(keep=False)].index:
+            note(i, "opportunity", df.at[i, x["opp"]], "الرقم متكرر في الشيت")
+    if "debt" in x and c.get("amount") is not None:
+        for i, (a, b) in enumerate(zip(df[x["debt"]], df[c["amount"]])):
+            if not _asg_blank(a) and a != b:
+                note(df.index[i], "أصل المديونية", a, f"كان مختلف عن مبلغ المطالبة، واتوحّد على {b}")
+        fill("debt", df[c["amount"]], "أصل المديونية = مبلغ المطالبة", only_blank=False)
+    if "adate" in x:
+        got = df[x["adate"]][~df[x["adate"]].map(_asg_blank)]
+        if len(got):
+            fill("adate", got.value_counts().index[0], "تاريخ الاسناد: الفاضي خد تاريخ باقي الشيت")
+    for key, name in (("pf", "Portfolio"), ("pfn", "Portfolio Name"), ("pfs", "Portfolio Sector"), ("team", "Sales Teams")):
+        fill(key, conf.get(key) or None, f"{name}: اتملى")
+    # باقي الخانات الفاضية = -  (ما عدا هوية السائق، ورقم الحساب والمحصل اللي بيتملوا يدوي)
+    by_hand = {c.get("drv_id"), x.get("acct"), x.get("sp")}
+    for j in df.columns:
+        if j not in by_hand:
+            m = df[j].map(_asg_blank)
+            hit("خانات فاضية اتحط فيها -", int((m & df[j].map(lambda x: str(x).strip() != "-")).sum()))
+            df[j] = df[j].where(~m, "-")
+
+    bad = [i in drop for i in df.index]
+    ready = df[[not b for b in bad]]
+    excl = body[bad].copy()
+    excl.insert(0, "سبب", [" + ".join(drop[i]) for i in excl.index])
+    excl.insert(0, "صف", [i + 1 for i in excl.index])
+    gone = {i + 1 for i in drop}
+    review = pd.DataFrame([r for r in review if r["رقم الصف في الملف"] not in gone],
+                          columns=["رقم الصف في الملف", "العمود", "القيمة الأصلية", "الملاحظة"])
+    text_cols = [c[k] for k in ("drv_id", "ins_id", "drv_ph", "ins_ph") if c.get(k) is not None]
+    if "acct" in x:
+        text_cols.append(x["acct"])
+    return heads, ready, excl, review, log, text_cols
+
+
+@st.cache_data(show_spinner=False)
+def asg_excel(sheets):
+    """sheets: [(الاسم، العناوين، الجدول، أعمدة النص)] — بيكتب العناوين الأصلية زي ما هي"""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    from openpyxl.utils import get_column_letter
+    wb = Workbook()
+    wb.remove(wb.active)
+    for name, heads, d, text_cols in sheets:
+        ws = wb.create_sheet(name)
+        ws.append(list(heads))
+        for cell in ws[1]:
+            cell.font = Font(bold=True)
+        txt = {list(d.columns).index(t) for t in text_cols}
+        for r, row in enumerate(d.itertuples(index=False, name=None), 2):
+            for j, v in enumerate(row):
+                if v is None or (not isinstance(v, str) and pd.isna(v)):
+                    continue
+                if j in txt:   # نص عشان الصفر اللي في الأول ما يضيعش
+                    v = _asg_text(v)
+                cell = ws.cell(r, j + 1)
+                cell.value = v.to_pydatetime() if isinstance(v, pd.Timestamp) else v
+                if isinstance(v, str):
+                    cell.data_type = "s"
+                if j in txt:
+                    cell.number_format = "@"
+                elif hasattr(v, "year"):
+                    cell.number_format = "yyyy-mm-dd" if not (getattr(v, "hour", 0) or getattr(v, "minute", 0)) else "yyyy-mm-dd hh:mm"
+        for j, h in enumerate(heads, 1):
+            ws.column_dimensions[get_column_letter(j)].width = min(40, max(12, len(str(h)) + 4))
+        ws.freeze_panes = "A2"
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _asg_view(heads, d):
+    """نسخة للعرض: عناوين غير مكررة ونصوص موحّدة"""
+    seen, names = {}, []
+    for h in heads:
+        h = str(h) or "(بدون عنوان)"
+        seen[h] = seen.get(h, 0) + 1
+        names.append(h if seen[h] == 1 else f"{h} ({seen[h]})")
+    def show_val(v):
+        if v is None or (not isinstance(v, str) and pd.isna(v)):
+            return ""
+        return f"{v:%Y-%m-%d}" if hasattr(v, "year") else _asg_text(v)
+    v = d.map(show_val) if hasattr(d, "map") else d.applymap(show_val)
+    v.columns = names
+    return v.reset_index(drop=True)
+
+
+def assign_page():
+    up = st.file_uploader("شيت الإسناد", type=["xlsx", "xls"], key="asg_file")
+    with st.expander("قواعد الظبط", expanded=False):
+        notes_list([
+            "أي خانة فاضية بيتحط فيها <b>-</b>، ما عدا هوية السائق بتفضل فاضية، ورقم الحساب والمحصل بتملاهم بنفسك.",
+            "نوع المطالبة: طرف ثالث بتبقى <b>افراد</b>، فيفضل نوعين بس: افراد وحق رجوع.",
+            "هوية السائق وهوية المؤمن لازم <b>10</b> أرقام، وغير كده القيمة بتتشال والصف بيفضل.",
+            f"الجوالات: بيتشال 966 والأصفار من الأول، ولازم يفضل 9 أرقام، وبعدها يتضاف 0. الفاضي بيبقى <b>{ASG_PHONE_DEFAULT}</b>.",
+            "مبلغ المطالبة الفاضي بيبقى <b>0</b>، وأصل المديونية بيبقى زي مبلغ المطالبة.",
+            "نسبة الخطأ بتتكتب <b>100</b> بدل 1، و<b>50</b> بدل 0.5.",
+            "سيارة ولوحة المؤمن بيتاخدوا من سيارة ولوحة الطرف الثالث، ورقم المطالبة من الشركة بيتاخد من opportunity.",
+            f"رقم الحادث اللي بيبدأ برقم بيتحط في <b>{ASG_TRAFFIC}</b>، واللي بيبدأ بحرف بيتحط في <b>{ASG_NAJM}</b>.",
+        ])
+    if not up:
+        empty_state("ارفع شيت الإسناد", "هتراجع الأعمدة اللي البرنامج اتعرف عليها، وبعدها تحمّل الملف الجاهز.")
+        return
+    data = up.getvalue()
+    try:
+        sheets = _phone_sheets(data)
+        sheet = st.selectbox("الشيت", sheets, key="asg_sheet") if len(sheets) > 1 else sheets[0]
+        heads, body, hrow = asg_read(data, sheet)
+    except Exception as e:
+        st.error(f"الملف مش بيتقري: {e}")
+        return
+    if not len(body):
+        st.warning("الشيت ده مفيهوش صفوف. اختار شيت تاني أو ارفع ملف فيه بيانات.")
+        return
+
+    guess = asg_guess(heads)
+    must = [k for k, *_ in ASG_FIELDS if k not in ("traffic", "najm")]
+    missing = [lab for k, lab, *_ in ASG_FIELDS if k in must and guess[k] is None]
+    cmap = {}
+    fid = str(getattr(up, "file_id", up.name)) + str(sheet)
+    with st.expander("الأعمدة المكتشفة (راجعها قبل الظبط)", expanded=True):
+        opts = [None] + list(range(len(heads)))
+        grid = st.columns(3)
+        for n, (k, lab, *_r) in enumerate(ASG_FIELDS):
+            none_txt = "هيتضاف عمود جديد" if k in ("traffic", "najm") else "— لا يوجد —"
+            cmap[k] = grid[n % 3].selectbox(
+                lab, opts, index=0 if guess[k] is None else guess[k] + 1, key=f"asg_{k}_{fid}",
+                format_func=lambda j, t=none_txt: t if j is None else (heads[j] or f"عمود {j + 1} (بدون عنوان)"))
+    if missing:
+        st.warning("أعمدة ما اتعرفتش عليها: " + "، ".join(missing) + ". اختارها من فوق، وإلا القاعدة بتاعتها مش هتتطبق.")
+    extra = asg_guess(heads, ASG_EXTRA, [j for j in cmap.values() if j is not None])
+    used = [j for j in cmap.values() if j is not None]
+    if len(used) != len(set(used)):
+        st.error("فيه عمود مختار مرتين. كل حقل لازم يكون له عمود لوحده.")
+        return
+    o1, o2 = st.columns(2)
+    bad_id = o1.radio("لو الهوية مش 10 أرقام", ["سيب الصف وفرّغ الخانة", "استبعد الصف كله"], key="asg_bad_id", horizontal=True)
+    bad_ph = o2.radio("لو طول الجوال غلط", [f"حط {ASG_PHONE_DEFAULT}", "استبعد الصف كله"], key="asg_bad_ph", horizontal=True)
+    conf = {}
+    if any(extra[k] is not None for k in ("pf", "pfn", "pfs", "team")):
+        with card("بيانات قالب الرفع"):
+            g1, g3, g4, g5, g6 = st.columns(5)
+            comp = g1.selectbox("الشركة", list(ASG_COMPANIES), key="asg_comp")
+            pf, pfn, pfs, team = ASG_COMPANIES[comp]
+            conf["pf"] = g3.text_input("Portfolio", pf, key=f"asg_pf_{comp}").strip()
+            conf["pfn"] = g4.text_input("Portfolio Name", pfn, key=f"asg_pfn_{comp}").strip()
+            conf["pfs"] = g5.text_input("Portfolio Sector", pfs, key=f"asg_pfs_{comp}").strip()
+            conf["team"] = g6.text_input("Sales Teams", team, key=f"asg_team_{comp}").strip()
+    if not run_button("اظبط الشيت", up, "btn_assign"):
+        return
+
+    heads2, ready, excl, review, log, txt = asg_process(
+        heads, body, cmap, bad_id.startswith("استبعد"), bad_ph.startswith("استبعد"), extra, conf)
+    n = len(body)
+    kpi_row([
+        dict(label="إجمالي الصفوف", value=f"{n:,}"),
+        dict(label="صفوف جاهزة", value=f"{len(ready):,}", sub=f"<b>{rpct(len(ready), n)}%</b> من الشيت", bar=rpct(len(ready), n), color=GOOD),
+        dict(label="صفوف مستبعدة", value=f"{len(excl):,}", sub=f"<b>{rpct(len(excl), n)}%</b> من الشيت", bar=rpct(len(excl), n), color=BAD),
+        dict(label="ملاحظات للمراجعة", value=f"{len(review):,}", sub="قيم غريبة محتاجة عينك", color=WARN),
+    ])
+    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    if extra["acct"] is not None or extra["sp"] is not None:
+        st.caption("رقم الحساب والمحصل (salesperson) سايبينهم زي ما هم عشان تملاهم بنفسك قبل الرفع.")
+    ex_heads = ["رقم الصف في الملف", "سبب الاستبعاد"] + list(heads)
+    if len(ready):
+        st.download_button("تحميل الملف بعد الظبط", asg_excel([("Sheet1", heads2, ready, txt)]), "اسناد_بعد_التظبيط.xlsx",
+                           mime=mime, key="asg_dl", type="primary", **_DL, **_W)
+    else:
+        st.warning("مفيش صفوف جاهزة. راجع اختيار الأعمدة فوق.")
+    logd = pd.DataFrame(sorted(log.items(), key=lambda x: -x[1]), columns=["التعديل", "العدد"])
+    t1, t2, t3, t4 = st.tabs([f"الجاهز ({len(ready):,})", f"المستبعد ({len(excl):,})", f"للمراجعة ({len(review):,})", "اللي اتعدّل"])
+    with t1:
+        df_show(_asg_view(heads2, ready.head(500)), height=460)
+        if len(ready) > 500:
+            st.caption(f"المعروض أول 500 صف، والملف فيه الـ {len(ready):,} كلهم.")
+    with t2:
+        if len(excl):
+            df_show(_asg_view(ex_heads, excl), height=460)
+        else:
+            st.caption("مفيش صفوف مستبعدة.")
+    with t3:
+        if len(review):
+            df_show(review, height=460)
+        else:
+            st.caption("مفيش ملاحظات.")
+    with t4:
+        if len(logd):
+            df_show(logd)
+        else:
+            st.caption("الشيت كان مظبوط ومحتاجش تعديل.")
+    if len(excl) or len(review):
+        out = [(nm, list(h), d, []) for nm, h, d in (("المستبعد", ex_heads, excl), ("للمراجعة", review.columns, review), ("التعديلات", logd.columns, logd)) if len(d)]
+        st.download_button("تحميل المستبعد والملاحظات", asg_excel(out), "اسناد_مراجعة.xlsx", mime=mime, key="asg_dl2", **_DL, **_W)
+
+
 # ===================== اختيار المرحلة =====================
 # ===================== الشاشة الرئيسية + التنقل =====================
 PAGES_DASH = [
@@ -2866,6 +3334,7 @@ PAGES_TOOLS = [
     ("⑦ أخطاء الحالات", "⑦", "أخطاء الحالات", "تعارض Sub State مع Payment / Net Amount."),
     ("⑧ التوزيع", "⑧", "التوزيع", "توزيع الحالات على المحصلين."),
     ("⑨ تنظيف أرقام الهواتف", "⑨", "تنظيف أرقام الهواتف", "يظبط عمود الأرقام لصيغة 5xxxxxxxx ويشيل الصفوف اللي رقمها غلط أو فاضي."),
+    ("⑩ ظبط شيت الإسناد", "⑩", "ظبط شيت الإسناد", "يوحّد نوع المطالبة ويظبط الهويات والجوالات ورقم الحادث، ويجهّز الملف للرفع."),
 ]
 ALL_PAGES = [p[0] for p in PAGES_DASH + PAGES_TOOLS]
 
@@ -2899,6 +3368,7 @@ PAGE_HELP = {
     "⑦": "الحالات اللي Sub State فيها بيتعارض مع Payment أو Net Amount، ومتابعة اللي اتصلّح منها.",
     "⑧": "عدد الحالات والمديونية لكل محصل، مقسمة على الحالات الفرعية.",
     "⑨": "ارفع أي ملف Excel فيه عمود أرقام، وهيطلع لك نفس الملف بالأرقام الصحيحة بس.",
+    "⑩": "ارفع شيت الإسناد زي ما وصلك، وهيطلع لك الملف مظبوط ومعاه تقرير بكل اللي اتعدّل أو اتستبعد.",
 }
 
 
@@ -2957,7 +3427,7 @@ def render_home():
                 st.button("افتح الداشبورد", key=f"open_d{i}", on_click=_go, args=(key,), type="primary", **_W)
     _home_group("أدوات شيت النشاط", "بالترتيب: عالج الشيت، راجعه، وبعدين حلّله أو ادمجه", "home_tools_act", PAGES_TOOLS[:3], 0)
     _home_group("أدوات ملف المحفظة", "كل أداة بتطلع شيت Excel لوحدها", "home_tools_pf", PAGES_TOOLS[3:8], 3)
-    _home_group("أدوات عامة", "تشتغل على أي ملف Excel", "home_tools_gen", PAGES_TOOLS[8:], 8)
+    _home_group("تجهيز الملفات", "قبل الرفع على النظام أو الاتصال", "home_tools_gen", PAGES_TOOLS[8:], 8)
 
 
 _NAV_ICONS = {"home": "home", "داشبورد المحفظة": "folder_open", "داشبورد النشاط": "call", "داشبورد السدادات": "payments"}
@@ -2984,7 +3454,7 @@ def render_sidebar(mode):
         _html('<div class="sb-g">أدوات ملف المحفظة</div>')
         for i, p in enumerate(PAGES_TOOLS[3:8], start=3):
             item(p[0], f"t{i}")
-        _html('<div class="sb-g">أدوات عامة</div>')
+        _html('<div class="sb-g">تجهيز الملفات</div>')
         for i, p in enumerate(PAGES_TOOLS[8:], start=8):
             item(p[0], f"t{i}")
         st.selectbox("شكل الواجهة", list(THEMES), key="ui_theme", format_func=lambda x: x.split(" — ")[0])
@@ -3013,7 +3483,7 @@ if mode == "home":
     st.stop()
 page_head(mode)
 if not mode.endswith(("داشبورد المحفظة", "داشبورد النشاط", "داشبورد السدادات")):
-    if not mode.startswith("⑨"):   # تنظيف الأرقام بيشتغل على أي ملف من غير استبعاد محافظ
+    if not mode.startswith(("⑨", "⑩")):   # تجهيز الملفات بيشتغل على كل الصفوف من غير استبعاد محافظ
         global_exclusion_ui()
     _CARD_N[0] = 0
 
@@ -4945,3 +5415,9 @@ elif mode.startswith("⑧"):
 # ============================================================
 elif mode.startswith("⑨"):
     phone_page()
+
+# ============================================================
+# ⑩ ظبط شيت الإسناد
+# ============================================================
+elif mode.startswith("⑩"):
+    assign_page()
