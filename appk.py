@@ -267,6 +267,7 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 
 /* ================= المؤشرات ================= */
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:14px}
+.kgrid.k6{grid-template-columns:repeat(3,1fr)}
 .kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px 14px;text-align:right;
   box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
 .kpi-h{display:flex;align-items:center;gap:9px;margin-bottom:5px}
@@ -358,7 +359,7 @@ div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) p{co
   .hero{padding:22px 20px;margin-top:1rem;min-height:0}.hero-t{font-size:1.5rem}.hero-m{opacity:.09}
   [data-testid="stMain"] .stDownloadButton button,[data-testid="stMain"] .stButton button[kind="primary"]{width:100%!important;min-width:0}
   .pg{padding-top:1rem}.pg-t{font-size:1.4375rem}.pg-x{display:none}
-  .kgrid{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 13px}.kpi-v{font-size:1.4rem}.kpi-i{display:none}
+  .kgrid,.kgrid.k6{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 13px}.kpi-v{font-size:1.4rem}.kpi-i{display:none}
   .kpi:last-child:nth-child(odd){grid-column:1/-1}
   .summary{grid-template-columns:1fr;padding:18px}.ring{margin:0 auto}
   [class*="st-key-home_tools"] [data-testid="stColumn"]+[data-testid="stColumn"]{border-right:none;border-top:1px solid var(--line)}
@@ -854,7 +855,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -880,7 +881,7 @@ def _spark(vals, color):
 
 def kpi_row(items):
     """كروت المؤشرات. spark = قيم يومية لخط الاتجاه، bar = نسبة من 100 لشريط صغير"""
-    html = ['<div class="kgrid">']
+    html = [f'<div class="kgrid{" k6" if len(items) == 6 else ""}">']
     for it in items:
         c = it.get("color", SECONDARY)
         c = SECONDARY if c in (PRIMARY, ACCENT) else c
@@ -1027,8 +1028,8 @@ def part_hbar(df, label, total, part, total_name, part_name, h=None):
     return rtl_bars(fig, d[total].max(), 1.55)
 
 
-def show(fig):
-    st.plotly_chart(fig, config={"displayModeBar": False}, **_W)
+def show(fig, key=None):
+    st.plotly_chart(fig, config={"displayModeBar": False}, key=key, **_W)
 
 
 def card(title=None):
@@ -1151,7 +1152,7 @@ def download_btn(label, sheets, filename, key, primary=True):
     )
 
 
-_MONEY_WORDS = ("مبلغ", "مديوني", "amount", "payment", "متوسط السداد", "المدفوع")
+_MONEY_WORDS = ("تارجت", "مبلغ", "مديوني", "amount", "payment", "متوسط السداد", "المدفوع")
 
 
 def _table_cfg(d, progress_cols=None):
@@ -1676,7 +1677,7 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
     from plotly.offline import get_plotlyjs
     k = "".join(
         f'<div class="k"><div class="kl">{_h.escape(i["label"])}</div>'
-        f'<div class="kv">{_h.escape(str(i["value"]))}</div></div>' for i in kpis)
+        f'<div class="kv"><bdi>{_h.escape(str(i["value"]))}</bdi></div></div>' for i in kpis)
     ch = "".join(
         f'<section class="c"><h3>{_h.escape(t)}</h3>'
         + f_.to_html(full_html=False, include_plotlyjs=False, config={"displayModeBar": False, "responsive": True})
@@ -1691,12 +1692,12 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
     .ban img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex-shrink:0}
     .ban{position:relative;overflow:hidden}.ban .wm{position:absolute;left:34%;top:-62%;height:230%;color:#fff;opacity:.09;pointer-events:none}
     .ban h1{margin:0;font-size:24px;line-height:1.4} .ban p{margin:2px 0 0;opacity:.88}
-    .ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:1px;background:#D9DFEC;border:1px solid #D9DFEC;border-radius:10px;overflow:hidden;margin:16px 0}
+    .ks{display:grid;grid-template-columns:__KC__;gap:1px;background:#D9DFEC;border:1px solid #D9DFEC;border-radius:10px;overflow:hidden;margin:16px 0}
     .k{background:#fff;padding:16px 20px}
     .kl{color:#56608A;font-size:14px}.kv{font-size:30px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .c{background:#fff;border:1px solid #D9DFEC;border-radius:10px;padding:16px 18px;overflow:hidden;break-inside:avoid}
-    .c h3{margin:0 0 8px;font-size:16px}
+    .c h3{margin:0 0 8px;font-size:16px}.grid .c:last-child:nth-child(odd){grid-column:1/-1}
     .c .plotly-graph-div,#js-plotly-tester{direction:ltr}
     .nb{margin-top:16px}.nb ul{list-style:none;margin:0;padding:0}.nb li{padding:9px 0;border-top:1px solid #D9DFEC;line-height:1.8}
     .nb li:first-child{border-top:none}.nb b,bdi{unicode-bidi:isolate}
@@ -1704,7 +1705,7 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
     @media(max-width:900px){.wrap{padding:12px}.grid{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:560px){.ks{grid-template-columns:1fr 1fr}.k{padding:12px 14px}.kv{font-size:22px}.k:last-child:nth-child(odd){grid-column:1/-1}}
     @media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-    """.replace("__GRAD__", P["grad"])
+    """.replace("__GRAD__", P["grad"]).replace("__KC__", "repeat(3,1fr)" if len(kpis) == 6 else "repeat(auto-fit,minmax(178px,1fr))")
     return (
         '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -2608,8 +2609,8 @@ def pay_collector_table(w):
     return ct.sort_values("إجمالي المبلغ", ascending=False).reset_index(drop=True).round(2)
 
 
-def pay_tab_report(w, ct):
-    explain("صفحة واحدة مجمّعة للسدادات: مؤشرات + 4 رسومات + ملاحظات. صوّرها أو حمّلها كملف HTML واحد وابعته. الفترة بتتحدد من الفلاتر فوق.")
+def pay_tab_report(w, ct, extra=None):
+    explain("صفحة واحدة مجمّعة للسدادات: مؤشرات ورسومات وملاحظات، ومعاها النمو والتارجت لو متاحين. صوّرها أو حمّلها كملف HTML واحد وابعته. الفترة بتتحدد من الفلاتر فوق.")
     d0, d1 = w["_date"].min(), w["_date"].max()
     period = f"من {_ltr(f'{d0:%Y-%m-%d}')} إلى {_ltr(f'{d1:%Y-%m-%d}')}" if pd.notna(d0) and pd.notna(d1) else ""
     with st.expander("إعدادات التقرير", expanded=False):
@@ -2617,16 +2618,26 @@ def pay_tab_report(w, ct):
         title = c1.text_input("عنوان التقرير", value="تقرير السدادات", key="pay_title")
         company = c2.text_input("اسم الشركة (اختياري)", value="", key="pay_company")
         show_notes = c3.checkbox("إظهار الملاحظات", value=True, key="pay_notes")
+        x_g = c1.checkbox("إظهار النمو", value=True, key="pay_rep_g")
+        x_t = c2.checkbox("إظهار التارجت", value=True, key="pay_rep_t")
+    G = (extra or {}).get("g") if x_g else None
+    TR = (extra or {}).get("r") if x_t else None
     P = REPORT_PAL["أزرق"]
     n, tot = len(w), w["_amt"].sum()
     _dd = w.dropna(subset=["_date"]).groupby("_date")["_amt"].agg(["size", "sum"])   # خط الاتجاه اليومي
     kpis = [
-        dict(label="إجمالي المبلغ", value=f"{tot:,.0f}", spark=_dd["sum"], color=GOOD),
+        dict(label="إجمالي المبلغ", value=f"{tot:,.0f}", spark=_dd["sum"], color=P["mid"]),
         dict(label="عدد السدادات", value=f"{n:,}", spark=_dd["size"], color=P["mid"]),
         dict(label="متوسط السداد", value=f"{tot / n:,.0f}", color=P["dark"]),
         dict(label="عدد المدينين", value=f"{w.loc[w['_debtor'] != '', '_debtor'].nunique():,}", color=P["mid"]),
         dict(label="عدد المحصلين", value=str(len(ct)), color=P["dark"]),
     ]
+    if G or TR:   # 3 كروت في الصف بدل كارت وحيد في سطر تاني
+        kpis.pop()
+    if G:
+        kpis.insert(1, dict(label=f"نمو المبلغ في {_AR_MONTHS[G['month'].month - 1]}", value=_g_txt(G["g"]), color=P["mid"] if G["g"] >= 0 else BAD, sub="عن الشهر اللي قبله" + (" لنفس عدد الأيام" if G["part"] else "")))
+    if TR:
+        kpis.insert(1, dict(label=f"تحقيق تارجت {_AR_MONTHS[TR['month'].month - 1]}", value=f"{TR['pct']:,.1f}%", color=P["mid"], bar=TR["pct"], sub=f"<b>{TR['got']:,.0f}</b> من <b>{TR['target']:,.0f}</b>"))
     # 1) إجمالي لكل محصل
     d = ct.sort_values("إجمالي المبلغ", ascending=True).tail(15)
     f1 = go.Figure(go.Bar(
@@ -2634,7 +2645,7 @@ def pay_tab_report(w, ct):
         text=[f"{a:,.0f}  ({b:.1f}%)" for a, b in zip(d["إجمالي المبلغ"], d["نسبة من الإجمالي %"])],
         textposition="outside", cliponaxis=False, hovertemplate="%{y}<br>%{x:,.0f}<extra></extra>"))
     _h = max(340, _row_h(len(d)))
-    f1 = rtl_bars(style(f1, _h, legend=False), d["إجمالي المبلغ"].max(), 1.95)
+    f1 = rtl_bars(style(f1, _h, legend=False), d["إجمالي المبلغ"].max(), 2.5 if _is_phone() else 1.95)
     # 2) يوم بيوم
     by = w.dropna(subset=["_date"]).groupby("_date").agg(amt=("_amt", "sum"), cnt=("_amt", "size")).reset_index()
     f2 = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.64, 0.36], vertical_spacing=0.12,
@@ -2668,22 +2679,29 @@ def pay_tab_report(w, ct):
         f4.update_layout(bargap=0.6)
 
     charts = [("إجمالي السدادات لكل محصل", f1), ("السدادات يوم بيوم", f2), ("عدد السدادات حسب حجم المبلغ", f3), (t4, f4)]
+    more = []
+    if TR:
+        more.append((f"نسبة تحقيق التارجت، {_p_name(TR['month'], False)}", target_fig(TR)))
+    if G:
+        more.append(("التحصيل ومعدل النمو لكل شهر", growth_fig(G["tr"], False, G["part"])))
+    charts = more + charts
     notes = payments_notes(w, ct) if show_notes else None
+    if notes is not None:
+        add = target_notes(TR) if TR else []
+        if G:
+            add.append(f"تحصيل {_p_name(G['month'], False)} {'زاد' if G['g'] >= 0 else 'قلّ'} بنسبة <b>{abs(G['g']):,.1f}%</b> عن {_p_name(G['pa'], False)}"
+                       + (f" (مقارنة أول <b>{(G['pb'] - G['pa']).days + 1}</b> يوم من كل شهر)." if G["part"] else "."))
+        notes = notes[:1] + add + notes[1:]
     canvas = _box("report_canvas")
     with canvas:
         sub = "، ".join(x for x in (company.strip(), who_txt(st.session_state.get("dash_pay_colls")), period) if x)
         _logo_banner(title, sub, f"{tot:,.0f}", P["grad"])
         kpi_row(kpis)
-        a, b = st.columns(2)
-        with a, card(charts[0][0]):
-            show(f1)
-        with b, card(charts[1][0]):
-            show(f2)
-        c, d_ = st.columns(2)
-        with c, card(charts[2][0]):
-            show(f3)
-        with d_, card(charts[3][0]):
-            show(f4)
+        for i in range(0, len(charts), 2):
+            row = st.columns(2) if i + 1 < len(charts) else [st.container()]
+            for box, (tt, fg) in zip(row, charts[i:i + 2]):
+                with box, card(tt):
+                    show(fg, f"pay_rep_{tt}")
         if notes:
             with card("ملاحظات"):
                 notes_list(notes)
@@ -2716,6 +2734,431 @@ def pay_tab_details(w):
     else:
         st.info("مفيش مدين سدّد أكتر من مرة.")
     download_btn("تحميل التفاصيل Excel", {"أكبر السدادات": top, "سداد متكرر": rp}, f"EJADA_payments_details_{datetime.today():%Y-%m-%d}.xlsx", "pay_det_dl", primary=False)
+
+
+_AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+
+
+def growth_pct(cur, prev):
+    """معدل النمو = (الحالي - السابق) ÷ السابق × 100. لو السابق صفر مفيش نسبة"""
+    return (cur - prev) / prev * 100 if prev else None
+
+
+def _g_txt(p, none="—"):
+    if p is None or pd.isna(p):
+        return none
+    return "0.0%" if abs(p) < 0.05 else f"{p:+,.1f}%"
+
+
+def _g_html(p):
+    return f'<bdi dir="ltr">{_g_txt(p)}</bdi>'
+
+
+def _p_start(dates, weekly):
+    """بداية الفترة لكل تاريخ: أول الشهر، أو يوم الأحد في الأسبوعي"""
+    if weekly:
+        return dates - pd.to_timedelta((dates.dt.dayofweek + 1) % 7, unit="D")
+    return dates.dt.to_period("M").dt.start_time
+
+
+def _p_shift(s, k, weekly):
+    return s + (pd.Timedelta(days=7 * k) if weekly else pd.DateOffset(months=k))
+
+
+def _p_end(s, weekly):
+    return _p_shift(s, 1, weekly) - pd.Timedelta(days=1)
+
+
+def _p_name(s, weekly):
+    return f"أسبوع {s:%Y-%m-%d}" if weekly else f"{_AR_MONTHS[s.month - 1]} {s.year}"
+
+
+def growth_windows(cur, dmax, weekly, fair):
+    """بيرجع (بداية ونهاية الفترة الحالية، بداية ونهاية السابقة). fair = نفس عدد الأيام لو الحالية لسه ما خلصتش"""
+    c1, p0 = _p_end(cur, weekly), _p_shift(cur, -1, weekly)
+    p1 = _p_end(p0, weekly)
+    if fair and dmax < c1:
+        c1 = dmax
+        p1 = min(p1, p0 + (c1 - cur))
+    return cur, c1, p0, p1
+
+
+def _between(w, a, b):
+    return w[(w["_date"] >= a) & (w["_date"] <= b)]
+
+
+def growth_trend(w, weekly, fair, dmax=None):
+    """صف لكل فترة من أول تاريخ لآخر تاريخ (الفترة اللي مفيهاش سدادات بتظهر بصفر)"""
+    dmax = w["_date"].max() if dmax is None else dmax
+    s, last, rows = _p_start(w["_date"], weekly).min(), _p_start(pd.Series([dmax]), weekly).iloc[0], []
+    first = s
+    while s <= last:
+        a, b, pa, pb = growth_windows(s, dmax, weekly, fair)
+        c, p = _between(w, a, b), _between(w, pa, pb)
+        rows.append({"_s": s, "الفترة": _p_name(s, weekly), "إجمالي المبلغ": c["_amt"].sum(), "عدد السدادات": len(c),
+                     "_g": growth_pct(c["_amt"].sum(), p["_amt"].sum()) if s > first else None,
+                     "_gn": growth_pct(len(c), len(p)) if s > first else None})
+        s = _p_shift(s, 1, weekly)
+    return pd.DataFrame(rows)
+
+
+def growth_by(cur, prev, col, name):
+    a, b = cur.groupby(col)["_amt"].agg(["sum", "size"]), prev.groupby(col)["_amt"].agg(["sum", "size"])
+    idx = a.index.union(b.index)
+    a, b = a.reindex(idx, fill_value=0), b.reindex(idx, fill_value=0)
+    t = pd.DataFrame({name: idx, "مبلغ الفترة السابقة": b["sum"].values, "مبلغ الفترة الحالية": a["sum"].values})
+    t["فرق المبلغ"] = t["مبلغ الفترة الحالية"] - t["مبلغ الفترة السابقة"]
+    t["_g"] = [growth_pct(c, p) for c, p in zip(t["مبلغ الفترة الحالية"], t["مبلغ الفترة السابقة"])]
+    t["معدل النمو"] = [_g_txt(g, "جديد") for g in t["_g"]]
+    t["سدادات السابقة"], t["سدادات الحالية"] = b["size"].values, a["size"].values
+    return t.sort_values("فرق المبلغ", ascending=False).reset_index(drop=True).round(2)
+
+
+def _growth_bars(t, name):
+    """أعمدة الفرق: الزيادة لليسار بالأزرق والنقص لليمين بالأحمر"""
+    d = t if len(t) <= 16 else pd.concat([t.head(8), t.tail(8)])
+    d = d.iloc[::-1]
+    ph = _is_phone()   # على الموبايل النسبة بس عشان الكلام ما يتقصش
+    lab = lambda v, g: (_rtl(g) if g == "جديد" else _ltr(g)) if ph else _rtl(f"{_ltr(f'{v:+,.0f}')} (جديد)") if g == "جديد" else _ltr(f"{v:+,.0f} ({g})")
+    fig = go.Figure(go.Bar(
+        x=d["فرق المبلغ"], y=d[name], orientation="h", marker=dict(color=[SECONDARY if v >= 0 else BAD for v in d["فرق المبلغ"]]),
+        text=[lab(v, g) for v, g in zip(d["فرق المبلغ"], d["معدل النمو"])],
+        textposition="outside", cliponaxis=False, hovertemplate="%{y}: %{x:+,.0f}<extra></extra>"))
+    hi, lo = max(d["فرق المبلغ"].max(), 0), min(d["فرق المبلغ"].min(), 0)
+    span = (hi - lo) or 1
+    fig = rtl_bars(style(fig, _row_h(len(d)), legend=False), 1)
+    pad = 0.85 if hi and lo < -0.05 * hi else 0.66
+    fig.update_xaxes(range=[hi + span * (pad if hi else 0.03), lo - span * (pad if lo else 0)], zeroline=True, zerolinecolor=GRAY)
+    return fig
+
+
+def growth_fig(tr, weekly, part):
+    """التحصيل لكل فترة وفوقه نسبة النمو. الفترة اللي لسه ما كملتش لونها فاتح"""
+    v = tr.tail(6 if _is_phone() else 12)
+    x = [(f"{s_:%m-%d}" if weekly else f"{_AR_MONTHS[s_.month - 1]}<br>{s_.year}") for s_ in v["_s"]]
+    txt = [fmt_money(m) + ("" if pd.isna(p) else f'<br><span style="color:{SECONDARY if p >= 0 else BAD}"><b>{_ltr(_g_txt(p))}</b></span>')
+           for m, p in zip(v["إجمالي المبلغ"], v["_g"])]
+    f1 = go.Figure(go.Bar(x=x, y=v["إجمالي المبلغ"], text=txt, textposition="outside", cliponaxis=False,
+                          marker=dict(color=[SKY if part and s_ == tr["_s"].iloc[-1] else SECONDARY for s_ in v["_s"]]),
+                          hovertemplate="%{x}<br>%{y:,.0f}<extra></extra>"))
+    f1 = vbar_clean(f1, v["إجمالي المبلغ"].max() * 1.1, 340)
+    f1.update_xaxes(type="category")
+    if len(v) <= 4:
+        f1.update_layout(bargap=0.6)
+    return f1
+
+
+def pay_tab_growth(w, dmax):
+    """dmax = آخر تاريخ في الملف كله (مش آخر سداد للمحصل المختار)"""
+    n_nodate = int(w["_date"].isna().sum())
+    w = w.dropna(subset=["_date"])
+    if w.empty:
+        st.info("مفيش تواريخ سداد مقروءة، فمش ممكن نحسب النمو. راجع عمود التاريخ من (إعدادات الملف).")
+        return
+    ends = pd.concat([w["_date"], pd.Series([dmax])])
+    n_m = _p_start(ends, False).nunique()
+    if _p_start(ends, True).nunique() < 2 and n_m < 2:
+        st.info("النمو محتاج فترتين على الأقل. ارفع ملف الشهر اللي قبله مع الملف الحالي في نفس خانة الرفع.")
+        return
+    explain("معدل النمو = (الفترة الحالية − الفترة السابقة) ÷ الفترة السابقة. بيمشي على فلتر المحصل والمحفظة، ومش بيتأثر بفلتر الفترة اللي فوق.")
+    c1, c2, c3 = _cols([1.1, 1.5, 2.4])
+    weekly = c1.selectbox("المقارنة", ["شهر بشهر", "أسبوع بأسبوع"], index=0 if n_m > 1 else 1, key="pay_g_grain") == "أسبوع بأسبوع"
+    if not weekly and n_m < 2:
+        st.info("الملف فيه شهر واحد بس. ارفع ملف الشهر اللي قبله معاه في نفس خانة الرفع، أو اختار (أسبوع بأسبوع).")
+        return
+    dmin = w["_date"].min()
+    first, last = _p_start(w["_date"], weekly).min(), _p_start(pd.Series([dmax]), weekly).iloc[0]
+    opts, s = [], last
+    while s > first:
+        opts.append(s)
+        s = _p_shift(s, -1, weekly)
+    cur = c2.selectbox("الفترة الحالية", opts, format_func=lambda x: _p_name(x, weekly), key=f"pay_g_cur_{int(weekly)}")
+    unit = "الأسبوع" if weekly else "الشهر"
+    fair = True
+    if dmax < _p_end(last, weekly):
+        fair = c3.checkbox(f"قارن بنفس عدد الأيام ({unit} الأخير لسه ما كملش)", value=True, key="pay_g_fair",
+                           help=f"آخر سداد في الملف بتاريخ {dmax:%Y-%m-%d}. من غير الاختيار ده هيتقارن جزء من {unit} بـ{unit} السابق كله.")
+    a, b, pa, pb = growth_windows(cur, dmax, weekly, fair)
+    C, B = _between(w, a, b), _between(w, pa, pb)
+    ca, ba = C["_amt"].sum(), B["_amt"].sum()
+    g, gn = growth_pct(ca, ba), growth_pct(len(C), len(B))
+    avg_c, avg_b = (ca / len(C) if len(C) else 0), (ba / len(B) if len(B) else 0)
+    ga = growth_pct(avg_c, avg_b) if len(C) else None
+    rng = lambda x, y: f"من {x.day}{'' if x.month == y.month else ' ' + _AR_MONTHS[x.month - 1]} إلى {y.day} {_AR_MONTHS[y.month - 1]}"
+    col = lambda v: SECONDARY if v is None or v >= 0 else BAD
+
+    if pa == first and (dmin - first).days > (0 if weekly else 2):
+        st.warning(f"بيانات {_p_name(first, weekly)} بتبدأ من {dmin:%Y-%m-%d} مش من أول {unit}، فالنمو ممكن يطلع أعلى من الحقيقي.")
+    if "__المصدر__" in w.columns and w["__المصدر__"].nunique() > 1:
+        k = w[w["_debtor"] != ""].groupby(["_date", "_debtor", "_coll", "_amt"])["__المصدر__"].nunique()
+        if (k > 1).any():
+            st.warning(f"فيه {int((k > 1).sum()):,} سداد متكرر في أكتر من ملف (نفس التاريخ والمدين والمبلغ)، وده بيتحسب مرتين. اتأكد إن الملفات مش متداخلة.")
+    if n_nodate:
+        st.caption(f"{n_nodate:,} سداد من غير تاريخ مقروء، مش داخلين في حساب النمو.")
+
+    kpi_row([
+        dict(label="نمو المبلغ", value=_g_txt(g), color=col(g), sub=f'الفرق <b><bdi dir="ltr">{ca - ba:+,.0f}</bdi></b>'),
+        dict(label="مبلغ الفترة الحالية", value=f"{ca:,.0f}", sub=rng(a, b)),
+        dict(label="مبلغ الفترة السابقة", value=f"{ba:,.0f}", sub=rng(pa, pb)),
+        dict(label="نمو عدد السدادات", value=_g_txt(gn), color=col(gn), sub=f"<b>{len(C):,}</b> مقابل <b>{len(B):,}</b>"),
+        dict(label="نمو متوسط السداد", value=_g_txt(ga), color=col(ga), sub=f"<b>{avg_c:,.0f}</b> مقابل <b>{avg_b:,.0f}</b>"),
+    ])
+
+    tr = growth_trend(w, weekly, fair, dmax)
+    part = fair and dmax < _p_end(last, weekly)
+    f1 = growth_fig(tr, weekly, part)
+    t = growth_by(C, B, "_coll", "المحصل")
+    l, r = st.columns(2)
+    with l, card("التحصيل ومعدل النمو " + ("لكل أسبوع" if weekly else "لكل شهر")):
+        show(f1)
+        if part:
+            st.caption(f"العمود الفاتح لحد {dmax:%Y-%m-%d} بس، ونسبته مقارنة بنفس عدد الأيام من {unit} اللي قبله.")
+    with r, card("مين زوّد التحصيل ومين قلّله؟"):
+        show(_growth_bars(t, "المحصل"))
+
+    done = tr.iloc[:-1] if dmax < _p_end(last, weekly) else tr
+    if (dmin - first).days > (0 if weekly else 2):
+        done = done.iloc[1:]
+    notes = []
+    if g is not None:
+        import html as _h
+        notes.append(f"التحصيل {'زاد' if g >= 0 else 'قلّ'} بنسبة <b>{abs(g):,.1f}%</b> عن الفترة السابقة، وعدد السدادات {'زاد' if gn >= 0 else 'قلّ'} بنسبة <b>{abs(gn):,.1f}%</b>.")
+        up_, dn = t[t["فرق المبلغ"] > 0], t[t["فرق المبلغ"] < 0]
+        if len(up_):
+            q = up_.iloc[0]
+            notes.append(f"أكبر زيادة: <b>{_h.escape(str(q['المحصل']))}</b> بفرق <b>{q['فرق المبلغ']:,.0f}</b>. عدد اللي زاد تحصيلهم <b>{len(up_)}</b> من <b>{len(t)}</b>.")
+        if len(dn):
+            q = dn.iloc[-1]
+            notes.append(f"أكبر نقص: <b>{_h.escape(str(q['المحصل']))}</b> بفرق <b>{-q['فرق المبلغ']:,.0f}</b>.")
+    if len(done) >= 3 and done["إجمالي المبلغ"].iloc[0] > 0:
+        cg = ((done["إجمالي المبلغ"].iloc[-1] / done["إجمالي المبلغ"].iloc[0]) ** (1 / (len(done) - 1)) - 1) * 100
+        notes.append(f"متوسط النمو المركّب على <b>{len(done)}</b> {'أسابيع' if weekly else 'شهور'} كاملة: <b>{_g_html(cg)}</b> لكل {'أسبوع' if weekly else 'شهر'}.")
+    if notes:
+        with card("ملاحظات"):
+            notes_list(notes)
+
+    sec("النمو لكل محصل", f"{_p_name(cur, weekly)} مقابل {_p_name(pa, weekly)}")
+    ct = t.drop(columns="_g")
+    df_view(ct, height=min(560, 60 + 36 * len(ct)))
+    xl = lambda q: q.assign(**{"معدل النمو": q["_g"].astype(float).round(1)}).drop(columns="_g").rename(columns={"معدل النمو": "معدل النمو %"})
+    out = {"النمو لكل محصل": xl(t)}
+    if w["_port"].nunique() > 1:
+        pt = growth_by(C, B, "_port", "المحفظة")
+        sec("النمو لكل محفظة")
+        df_view(pt.drop(columns="_g"))
+        out["النمو لكل محفظة"] = xl(pt)
+    tt = tr.assign(**{"نمو المبلغ": tr["_g"].map(_g_txt), "نمو العدد": tr["_gn"].map(_g_txt)}).drop(columns=["_s", "_g", "_gn"]).round(2)
+    sec("كل الفترات")
+    df_view(tt)
+    out["كل الفترات"] = tt.assign(**{"نمو المبلغ": tr["_g"].astype(float).round(1), "نمو العدد": tr["_gn"].astype(float).round(1)}).rename(columns={"نمو المبلغ": "نمو المبلغ %", "نمو العدد": "نمو العدد %"})
+    info = pd.DataFrame({"البند": ["الفترة الحالية", "الفترة السابقة", "نمو المبلغ", "نمو عدد السدادات", "نمو متوسط السداد"],
+                         "القيمة": [f"{a:%Y-%m-%d} : {b:%Y-%m-%d}", f"{pa:%Y-%m-%d} : {pb:%Y-%m-%d}", _g_txt(g), _g_txt(gn), _g_txt(ga)]})
+    download_btn("تحميل النمو Excel", {"ملخص النمو": info, **out}, f"EJADA_payments_growth_{datetime.today():%Y-%m-%d}.xlsx", "pay_g_dl", primary=False)
+
+
+# ---------- التارجت (لكل محصل في الشهر) ----------
+TG_COL = "التارجت"
+TG_STATES = ["حقق التارجت", "ماشي على التارجت", "قريب", "محتاج متابعة", "من غير تارجت"]
+
+
+def _tg_store(month):
+    """تارجت كل محصل في الشهر ده: {اسم المحصل: المبلغ} (محفوظ طول ما البرنامج مفتوح)"""
+    return st.session_state.setdefault("pay_targets", {}).setdefault(f"{month:%Y-%m}", {})
+
+
+def target_result(w, month, cutoff, targets, today=None):
+    """بيحسب تحقيق التارجت لحد تاريخ cutoff. اليوم المطلوب والمتوقع محسوبين بأيام الشهر كلها"""
+    end = _p_end(month, False)
+    cutoff = min(cutoff, end)
+    today = pd.Timestamp(today or datetime.today()).normalize()
+    closed = cutoff >= end or today > end   # الشهر خلص: مفيش متوقع ولا مطلوب يومي
+    days, left = (cutoff - month).days + 1, (end - cutoff).days
+    got = _between(w, month, cutoff).groupby("_coll")["_amt"].sum()
+    rows = []
+    for name in sorted(set(got.index) | {k for k, v in targets.items() if v}):
+        tg, a = float(targets.get(name) or 0), float(got.get(name, 0))
+        proj = a if closed else a / days * (days + left)
+        pct, pp = (a / tg * 100, proj / tg * 100) if tg else (None, None)
+        state = (TG_STATES[4] if not tg else TG_STATES[0] if pct >= 100 else TG_STATES[1] if pp >= 100
+                 else TG_STATES[2] if pp >= 80 else TG_STATES[3])
+        rows.append({"المحصل": name, TG_COL: tg, "المبلغ المحصّل": a, "نسبة التحقيق %": pct, "مبلغ المتبقي": max(tg - a, 0),
+                     "المطلوب في اليوم (مبلغ)": 0 if closed or not left else max(tg - a, 0) / left, "المبلغ المتوقع آخر الشهر": proj, "الحالة": state})
+    t = pd.DataFrame(rows)
+    if t.empty:
+        return None
+    if closed:
+        t = t.drop(columns=["المطلوب في اليوم (مبلغ)", "المبلغ المتوقع آخر الشهر"])
+    has = t[t[TG_COL] > 0]
+    if has.empty:
+        return None
+    t = pd.concat([has.sort_values("نسبة التحقيق %", ascending=False), t[t[TG_COL] == 0]], ignore_index=True)
+    tg, a = has[TG_COL].sum(), has["المبلغ المحصّل"].sum()
+    return dict(t=t, has=has, target=tg, got=a, pct=a / tg * 100, rest=max(tg - a, 0), closed=closed, left=left, cutoff=cutoff, month=month,
+                proj=None if closed else a / days * (days + left), need=None if closed or not left else max(tg - a, 0) / left,
+                other=t.loc[t[TG_COL] == 0, "المبلغ المحصّل"].sum(), n_other=int((t[TG_COL] == 0).sum()))
+
+
+def target_fig(r):
+    """شريط لكل محصل: المسار الفاتح = 100% من التارجت، والأزرق = اللي اتحقق"""
+    d = r["has"].sort_values("نسبة التحقيق %").tail(20)
+    mx = max(100, d["نسبة التحقيق %"].max())
+    colors = {TG_STATES[0]: PRIMARY, TG_STATES[1]: SECONDARY, TG_STATES[2]: SKY, TG_STATES[3]: BAD}
+    fig = go.Figure()
+    fig.add_bar(x=[100] * len(d), y=d["المحصل"], orientation="h", marker=dict(color=_T["tint"], line=dict(color=LINE, width=1)), showlegend=False, hoverinfo="skip")
+    for s in TG_STATES[:4]:
+        q = d[d["الحالة"] == s]
+        if len(q):
+            fig.add_bar(x=q["نسبة التحقيق %"], y=q["المحصل"], orientation="h", name=s, marker=dict(color=colors[s]),
+                        customdata=q[["المبلغ المحصّل", TG_COL]].values, hovertemplate="%{y}: %{x:.1f}%<br>%{customdata[0]:,.0f} / %{customdata[1]:,.0f}<extra></extra>")
+    fig.add_scatter(x=[max(100, v) for v in d["نسبة التحقيق %"]], y=d["المحصل"], mode="text", text=[_ltr(f"{v:.0f}% ") for v in d["نسبة التحقيق %"]],
+                    textposition="middle left", showlegend=False, hoverinfo="skip", cliponaxis=False)
+    fig = style(fig, _row_h(len(d)) + 40)
+    fig.update_layout(barmode="overlay", yaxis=dict(categoryorder="array", categoryarray=list(d["المحصل"])))
+    fig = rtl_bars(fig, mx, 1.22)
+    if len(d) < 4:
+        fig.update_layout(bargap=0.75 if len(d) == 1 else 0.6)
+    return fig
+
+
+def target_notes(r):
+    import html as _h
+    esc = lambda x: _h.escape(str(x))
+    m, has = _p_name(r["month"], False), r["has"]
+    out = [f"تارجت {m}: اتحقق <b>{r['pct']:,.1f}%</b> (<b>{r['got']:,.0f}</b> من <b>{r['target']:,.0f}</b>)" + (f"، وفاضل <b>{r['rest']:,.0f}</b>." if r["rest"] else ".")]
+    if r["proj"] is not None and r["pct"] < 100:
+        out.append(f"بالمعدل الحالي الشهر هيقفل على <b>{r['proj']:,.0f}</b> (<b>{r['proj'] / r['target'] * 100:,.1f}%</b> من التارجت)"
+                   + (f"، والمطلوب <b>{r['need']:,.0f}</b> في اليوم لمدة <b>{r['left']}</b> يوم." if r["need"] else "."))
+    done, late = has[has["الحالة"] == TG_STATES[0]], has[has["الحالة"] == TG_STATES[3]].sort_values("نسبة التحقيق %")
+    out.append(f"حقق التارجت <b>{len(done)}</b> من <b>{len(has)}</b> محصل" + (": " + "، ".join(esc(x) for x in done["المحصل"].head(5)) + "." if len(done) else "."))
+    if len(late):
+        out.append(f"محتاجين متابعة: <b>{'، '.join(esc(x) for x in late['المحصل'].head(5))}</b>" + (f" و{len(late) - 5} غيرهم." if len(late) > 5 else "."))
+    return out
+
+
+def _tg_read(up, names):
+    """بيقرا شيت التارجت ويطابق الأسماء مع أسماء السدادات. بيرجع (القاموس، أسماء مالهاش سدادات)"""
+    d, _s = load_table(up.getvalue(), up.name, ("محصل", "collector", "target", "تارجت", "مستهدف", "هدف"))
+    ct = pick(d, [TG_COL, "Target", "المستهدف", "الهدف"], ["تارجت", "target", "مستهدف", "هدف"])
+    cn = pick(d, ["المحصل", "Collector", "اسم المحصل", "Sales Person", "Agent"], ["محصل", "collector", "sales person", "agent", "اسم", "name"])
+    if ct is None or cn is None or ct == cn:
+        raise ValueError("لازم الشيت يكون فيه عمود (المحصل) وعمود (التارجت)")
+    known, out = {norm_ar(n): n for n in names}, {}
+    for n, v in zip(d[cn], to_num(d[ct])):
+        n = short_name(n)
+        if n and n.lower() != "nan" and pd.notna(v) and v > 0:
+            n = known.get(norm_ar(n), n)
+            out[n] = out.get(n, 0) + float(v)
+    if not out:
+        raise ValueError("مفيش مبالغ تارجت مقروءة في الشيت")
+    return out, [n for n in out if n not in names]
+
+
+def pay_tab_target(w, sel_c, port_on):
+    """w = كل السدادات قبل فلاتر الفترة والمحصل والمحفظة"""
+    w = w.dropna(subset=["_date"])
+    if w.empty:
+        st.info("مفيش تواريخ سداد مقروءة، فمش ممكن نحسب التارجت.")
+        return
+    explain("اكتب تارجت كل محصل في الجدول أو ارفعه في شيت فيه عمودين: المحصل، التارجت. النتيجة بتتحسب على طول.")
+    dmax = w["_date"].max()
+    months = sorted(_p_start(w["_date"], False).unique(), reverse=True)
+    c1, c2, c3 = _cols([1.2, 1.2, 2.4])
+    month = pd.Timestamp(c1.selectbox("الشهر", months, format_func=lambda x: _p_name(pd.Timestamp(x), False), key="pay_tg_month"))
+    val, ver = _tg_store(month), st.session_state.setdefault("pay_tg_ver", 0)
+    names = sorted(w["_coll"].unique())
+
+    up = c3.file_uploader("شيت التارجت (اختياري)", type=["xlsx", "xls", "csv"], key="pay_tg_file")
+    if up is not None and st.session_state.get("pay_tg_done") != getattr(up, "file_id", up.name):
+        st.session_state["pay_tg_done"] = getattr(up, "file_id", up.name)
+        try:
+            new, unknown = _tg_read(up, names)
+            val.clear()
+            val.update(new)
+            st.session_state["pay_tg_ver"] = ver = ver + 1
+            st.session_state["pay_tg_unknown"] = unknown
+        except Exception as e:
+            st.session_state["pay_tg_unknown"] = []
+            st.error(f"شيت التارجت مش بيتقري: {e}")
+    if up is not None and st.session_state.get("pay_tg_unknown"):
+        st.warning("الأسماء دي في شيت التارجت ومالهاش سدادات بنفس الاسم: " + "، ".join(st.session_state["pay_tg_unknown"][:8]) + ". راجع كتابة الاسم.")
+
+    def _fill():
+        v = st.session_state.get("pay_tg_all") or 0
+        for n in names:
+            val[n] = float(v)
+        st.session_state["pay_tg_ver"] += 1
+    with _pop(c2, "نفس التارجت للكل"):
+        st.number_input("تارجت كل محصل", min_value=0, step=5000, key="pay_tg_all")
+        st.button("طبّق على كل المحصلين", on_click=_fill, key="pay_tg_fill")
+
+    key = f"pay_tg_ed_{month:%Y%m}_{ver}_{'|'.join(names)}"
+    if key not in st.session_state:   # القيم المحفوظة بترجع لو خرجت من الصفحة ورجعت
+        allnames = names + [n for n in val if n not in names]
+        st.session_state["pay_tg_base"] = pd.DataFrame({"المحصل": allnames, TG_COL: [val.get(n) or 0 for n in allnames]}).astype({TG_COL: "float64"})
+    base = st.session_state["pay_tg_base"]
+    left, right = st.columns([1, 1.9])
+    with left, card(f"تارجت {_p_name(month, False)}"):
+        ed = st.data_editor(base, key=key, hide_index=True, disabled=["المحصل"], height=38 + 35 * min(len(base), 14), column_order=[TG_COL, "المحصل"],
+                            column_config={TG_COL: st.column_config.NumberColumn(TG_COL, min_value=0, step=1, format="localized" if _ver() >= (1, 43) else None)}, **_W)
+        st.caption("دوس مرتين على الخانة واكتب المبلغ.")
+    val.clear()
+    val.update({n: float(v) for n, v in zip(ed["المحصل"], ed[TG_COL]) if pd.notna(v) and v > 0})
+
+    show_t = {n: v for n, v in val.items() if not sel_c or n in sel_c}
+    r = target_result(w[w["_coll"].isin(sel_c)] if sel_c else w, month, dmax, show_t)
+    with right:
+        if r is None:
+            empty_state("لسه مفيش تارجت للشهر ده", "اكتب مبلغ قدام أي محصل، ونسبة التحقيق هتظهر هنا.")
+            return
+        with card(f"نسبة تحقيق التارجت لحد {r['cutoff'].day} {_AR_MONTHS[month.month - 1]}"):
+            show(target_fig(r), "pay_tg_fig")
+    if port_on:
+        st.caption("التارجت بيتحسب على كل محافظ المحصل، فمش بيتأثر بفلتر المحفظة.")
+    k = [dict(label="نسبة تحقيق التارجت", value=f"{r['pct']:,.1f}%", bar=r["pct"], sub=f"<b>{len(r['has'])}</b> محصل ليهم تارجت"),
+         dict(label="مبلغ التارجت", value=f"{r['target']:,.0f}"),
+         dict(label="المبلغ المحصّل", value=f"{r['got']:,.0f}"),
+         dict(label="المبلغ المتبقي", value=f"{r['rest']:,.0f}")]
+    if not r["closed"]:
+        k += [dict(label="مبلغ مطلوب في اليوم", value=f"{r['need'] or 0:,.0f}", sub=f"فاضل <b>{r['left']}</b> يوم بعد آخر سداد"),
+              dict(label="المبلغ المتوقع آخر الشهر", value=f"{r['proj']:,.0f}", sub=f"<b>{r['proj'] / r['target'] * 100:,.1f}%</b> من التارجت", color=SECONDARY if r["proj"] >= r["target"] else BAD)]
+    kpi_row(k)
+    if r["n_other"]:
+        st.caption(f"{r['n_other']} محصل من غير تارجت حصّلوا {r['other']:,.0f}، ومش محسوبين في نسبة التحقيق.")
+    with card("ملاحظات"):
+        notes_list(target_notes(r))
+    sec("تفاصيل التارجت لكل محصل")
+    t = r["t"].round({c: 1 if "%" in c else 0 for c in r["t"].columns})
+    df_view(t.assign(**{"نسبة التحقيق %": t["نسبة التحقيق %"].map(lambda v: "" if pd.isna(v) else f"{v:,.1f}%")}), height=min(560, 60 + 36 * len(t)))
+    with st.expander("معنى الحالات", expanded=False):
+        notes_list([f"<b>{TG_STATES[0]}</b>: وصل 100% أو أكتر.", f"<b>{TG_STATES[1]}</b>: بالمعدل الحالي هيوصل للتارجت قبل آخر الشهر.",
+                    f"<b>{TG_STATES[2]}</b>: متوقع يقفل بين 80% و100%.", f"<b>{TG_STATES[3]}</b>: متوقع يقفل على أقل من 80%.",
+                    "المتوقع والمطلوب في اليوم محسوبين على كل أيام الشهر، بما فيها الإجازات."])
+    download_btn("تحميل نتيجة التارجت Excel", {"نتيجة التارجت": t}, f"EJADA_payments_target_{month:%Y-%m}.xlsx", "pay_tg_dl", primary=False)
+    st.caption("التارجت محفوظ طول ما الصفحة مفتوحة. الشيت اللي بتحمّله تقدر ترفعه تاني المرة الجاية في خانة شيت التارجت.")
+
+
+def pay_report_extra(w_all, w_g, end, sel_c, port_on):
+    """النمو والتارجت بتوع آخر شهر في الفترة المختارة، للتقرير"""
+    d = w_g.dropna(subset=["_date"])
+    d = d[d["_date"] <= end]
+    out = {}
+    if d.empty:
+        return out
+    month = _p_start(pd.Series([end]), False).iloc[0]
+    if _p_start(d["_date"], False).min() < month:
+        a, b, pa, pb = growth_windows(month, end, False, True)
+        C, B = _between(d, a, b), _between(d, pa, pb)
+        g = growth_pct(C["_amt"].sum(), B["_amt"].sum())
+        if g is not None:
+            out["g"] = dict(g=g, gn=growth_pct(len(C), len(B)), a=a, b=b, pa=pa, pb=pb, tr=growth_trend(d, False, True, end), t=growth_by(C, B, "_coll", "المحصل"), month=month,
+                            part=end < _p_end(month, False))
+    if not port_on:
+        tg = {n: v for n, v in _tg_store(month).items() if not sel_c or n in sel_c}
+        wt = w_all.dropna(subset=["_date"])
+        r = target_result(wt[wt["_coll"].isin(sel_c)] if sel_c else wt, month, end, tg)
+        if r:
+            out["r"] = r
+    return out
 
 
 def payments_page():
@@ -2773,6 +3216,8 @@ def payments_page():
 
         f1, f2, f3 = st.columns(3)
         _colls = sorted(w["_coll"].unique())
+        w_all, sel_p = w, []
+        w_g = w   # بيانات النمو: من غير فلتر الفترة عشان الفترة السابقة تفضل موجودة
         if w["_date"].notna().any():
             dmin, dmax = w["_date"].min().date(), w["_date"].max().date()
             rng = f1.date_input("الفترة", value=(dmin, dmax), min_value=dmin, max_value=dmax, key="dash_pay_rng")
@@ -2780,19 +3225,26 @@ def payments_page():
                 w = w[(w["_date"] >= pd.Timestamp(rng[0])) & (w["_date"] <= pd.Timestamp(rng[1]))]
         sel_c = f2.multiselect("المحصل", _colls, default=[], key="dash_pay_colls", placeholder="كل المحصلين")
         if sel_c:
-            w = w[w["_coll"].isin(sel_c)]
+            w, w_g = w[w["_coll"].isin(sel_c)], w_g[w_g["_coll"].isin(sel_c)]
         if w["_port"].nunique() > 1:
             sel_p = f3.multiselect("المحفظة", sorted(w["_port"].unique()), default=[], key="dash_pay_ports", placeholder="كل المحافظ")
             if sel_p:
-                w = w[w["_port"].isin(sel_p)]
+                w, w_g = w[w["_port"].isin(sel_p)], w_g[w_g["_port"].isin(sel_p)]
         if w.empty:
             st.warning("لا توجد بيانات بعد الفلاتر.")
             return
 
     ct = pay_collector_table(w)
-    t1, t2, t3 = st.tabs(["التقرير", "المحصلين", "التفاصيل"])
+    t1, tt, tg, t2, t3 = st.tabs(["التقرير", "التارجت", "النمو", "المحصلين", "التفاصيل"])
+    with tt:   # بيتنفذ الأول عشان التقرير ياخد التارجت بعد آخر تعديل
+        pay_tab_target(w_all, sel_c, bool(sel_p))
     with t1:
-        pay_tab_report(w, ct)
+        end = w["_date"].max()
+        if w_g["_date"].notna().any() and end == w_g["_date"].max():
+            end = w_all["_date"].max()   # آخر يوم في الملف، مش آخر سداد للمحصل المختار
+        pay_tab_report(w, ct, pay_report_extra(w_all, w_g, end, sel_c, bool(sel_p)) if pd.notna(end) else None)
+    with tg:
+        pay_tab_growth(w_g, w_all["_date"].max())
     with t2:
         pay_tab_collectors(ct)
     with t3:
@@ -3475,7 +3927,7 @@ def _label(key):
 PAGE_HELP = {
     "داشبورد المحفظة": "الإهمال وأخطاء الحالات والوعود لكل محصل، من ملف المحفظة.",
     "داشبورد النشاط": "تقرير المكالمات والحالات وأداء المحصلين والإجراءات المقترحة، من شيت النشاط.",
-    "داشبورد السدادات": "إجمالي التحصيل لكل محصل ويوم بيوم وأكبر السدادات، من شيت السدادات.",
+    "داشبورد السدادات": "إجمالي التحصيل لكل محصل، وتحقيق التارجت، ومعدل النمو، وأكبر السدادات.",
     "①": "ارفع الشيت الخام، وهيطلع لك مصنّف ومعاه الوقت ومدة المكالمة والدبليكات مميزة بالأصفر.",
     "②": "ارفع الشيت بعد ما تراجعه وتظبطه، وهتطلع لك لوحة تحليل جاهزة للسكرين شوت.",
     "③": "ارفع أي عدد من شيتات النشاط بعد التصنيف، وهتتدمج في شيت واحد مع Pivot Table.",
