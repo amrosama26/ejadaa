@@ -3703,7 +3703,7 @@ def asg_process(heads, body, cmap, drop_bad_id, drop_bad_phone, extra=None, conf
             if _asg_blank(v):
                 if name == "تاريخ الحادث":
                     note(i, name, v, "تاريخ الحادث فاضي")
-                vals.append(v)
+                vals.append(None if name == "تاريخ الحادث" else v)   # تاريخ الحادث الفاضي بيفضل فاضي حتى لو مكتوب فيه -
                 continue
             t, msg = asg_date(v, first)
             if msg:
@@ -3772,8 +3772,8 @@ def asg_process(heads, body, cmap, drop_bad_id, drop_bad_phone, extra=None, conf
             fill("adate", got.value_counts().index[0], "تاريخ الاسناد: الفاضي خد تاريخ باقي الشيت")
     for key, name in (("pf", "Portfolio"), ("pfn", "Portfolio Name"), ("pfs", "Portfolio Sector"), ("team", "Sales Teams")):
         fill(key, conf.get(key) or None, f"{name}: اتملى")
-    # باقي الخانات الفاضية = -  (ما عدا هوية السائق، ورقم الحساب والمحصل اللي بيتملوا يدوي)
-    by_hand = {c.get("drv_id"), x.get("acct"), x.get("sp")}
+    # باقي الخانات الفاضية = -  (ما عدا هوية السائق وتاريخ الحادث، ورقم الحساب والمحصل اللي بيتملوا يدوي)
+    by_hand = {c.get("drv_id"), c.get("acdate"), x.get("acct"), x.get("sp")}
     for j in df.columns:
         if j not in by_hand:
             m = df[j].map(_asg_blank)
@@ -3851,7 +3851,7 @@ def assign_page():
     up = st.file_uploader("شيت الإسناد", type=["xlsx", "xls"], key="asg_file")
     with st.expander("قواعد الظبط", expanded=False):
         notes_list([
-            "أي خانة فاضية بيتحط فيها <b>-</b>، ما عدا هوية السائق بتفضل فاضية، ورقم الحساب والمحصل بتملاهم بنفسك.",
+            "أي خانة فاضية بيتحط فيها <b>-</b>، ما عدا هوية السائق وتاريخ الحادث بيفضلوا فاضيين، ورقم الحساب والمحصل بتملاهم بنفسك.",
             "نوع المطالبة: طرف ثالث بتبقى <b>افراد</b>، فيفضل نوعين بس: افراد وحق رجوع.",
             "هوية السائق وهوية المؤمن لازم <b>10</b> أرقام، وغير كده القيمة بتتشال والصف بيفضل.",
             f"الجوالات: بيتشال 966 والأصفار من الأول، ولازم يفضل 9 أرقام، وبعدها يتضاف 0. الفاضي بيبقى <b>{ASG_PHONE_DEFAULT}</b>.",
