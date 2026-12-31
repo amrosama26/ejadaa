@@ -879,6 +879,15 @@ def _spark(vals, color):
             f'<polyline points="{line}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>')
 
 
+def _spark_vals(day):
+    """القيم اليومية زي ما هي للفترات القصيرة، ومجموع كل أسبوع كامل للفترات الطويلة عشان الخط يبقى مقروء"""
+    if len(day) < 2 or (day.index.max() - day.index.min()).days <= 45:
+        return day
+    wk = day.groupby(day.index - pd.to_timedelta((day.index.dayofweek + 1) % 7, unit="D")).sum()
+    wk = wk.reindex(pd.date_range(wk.index.min(), wk.index.max(), freq="7D"), fill_value=0)
+    return wk.iloc[1:-1] if len(wk) > 6 else wk
+
+
 def kpi_row(items):
     """كروت المؤشرات. spark = قيم يومية لخط الاتجاه، bar = نسبة من 100 لشريط صغير"""
     html = [f'<div class="kgrid{" k6" if len(items) == 6 else ""}">']
@@ -1671,7 +1680,7 @@ def activity_notes(w, rt, hh):
     return notes
 
 
-def build_report_html(title, sub, kpis, charts, P, notes=None):
+def build_report_html(title, sub, kpis, charts, P, notes=None, wide=None):
     """صفحة HTML واحدة جاهزة للإرسال (شغالة بدون نت: مكتبة الرسم مضمّنة)"""
     import html as _h
     from plotly.offline import get_plotlyjs
@@ -1679,7 +1688,7 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
         f'<div class="k"><div class="kl">{_h.escape(i["label"])}</div>'
         f'<div class="kv"><bdi>{_h.escape(str(i["value"]))}</bdi></div></div>' for i in kpis)
     ch = "".join(
-        f'<section class="c"><h3>{_h.escape(t)}</h3>'
+        f'<section class="c {(wide or {}).get(t, "")}"><h3>{_h.escape(t)}</h3>'
         + f_.to_html(full_html=False, include_plotlyjs=False, config={"displayModeBar": False, "responsive": True})
         + "</section>" for t, f_ in charts)
     nb = ""
@@ -1697,12 +1706,13 @@ def build_report_html(title, sub, kpis, charts, P, notes=None):
     .kl{color:#56608A;font-size:14px}.kv{font-size:30px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .c{background:#fff;border:1px solid #D9DFEC;border-radius:10px;padding:16px 18px;overflow:hidden;break-inside:avoid}
-    .c h3{margin:0 0 8px;font-size:16px}.grid .c:last-child:nth-child(odd){grid-column:1/-1}
+    .c h3{margin:0 0 8px;font-size:16px}.grid .w{grid-column:1/-1}
     .c .plotly-graph-div,#js-plotly-tester{direction:ltr}
     .nb{margin-top:16px}.nb ul{list-style:none;margin:0;padding:0}.nb li{padding:9px 0;border-top:1px solid #D9DFEC;line-height:1.8}
     .nb li:first-child{border-top:none}.nb b,bdi{unicode-bidi:isolate}
     .ft{text-align:center;color:#56608A;font-size:13px;margin-top:18px}
     @media(max-width:900px){.wrap{padding:12px}.grid{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:700px){.gs{overflow-x:auto}.gs .plotly-graph-div{min-width:660px}}
     @media(max-width:560px){.ks{grid-template-columns:1fr 1fr}.k{padding:12px 14px}.kv{font-size:22px}.k:last-child:nth-child(odd){grid-column:1/-1}}
     @media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     """.replace("__GRAD__", P["grad"]).replace("__KC__", "repeat(3,1fr)" if len(kpis) == 6 else "repeat(auto-fit,minmax(178px,1fr))")
@@ -1740,8 +1750,8 @@ def tab_report(w):
 
     _dd = w.dropna(subset=["_date"]).groupby("_date")["_succ"].agg(["size", "sum"])   # خط الاتجاه اليومي
     kpis = [
-        dict(label="إجمالي المكالمات", value=f"{n:,}", sub=f"<b>{n / max(1, len(_dd)):,.0f}</b> في اليوم", spark=_dd["size"], color=P["mid"]),
-        dict(label="المكالمات الناجحة", value=f"{succ:,}", sub=f"<b>{succ / max(1, len(_dd)):,.0f}</b> في اليوم", spark=_dd["sum"], color=GOOD),
+        dict(label="إجمالي المكالمات", value=f"{n:,}", sub=f"<b>{n / max(1, len(_dd)):,.0f}</b> في اليوم", spark=_spark_vals(_dd["size"]), color=P["mid"]),
+        dict(label="المكالمات الناجحة", value=f"{succ:,}", sub=f"<b>{succ / max(1, len(_dd)):,.0f}</b> في اليوم", spark=_spark_vals(_dd["sum"]), color=GOOD),
         dict(label="نسبة النجاح", value=f"{rpct(succ, n)}%", sub="من إجمالي المكالمات", bar=rpct(succ, n), color=GOOD),
         dict(label="عدد المحصلين", value=str(len(rt)), sub=f"<b>{n / max(1, len(rt)):,.0f}</b> مكالمة للمحصل", color=P["mid"]),
     ]
@@ -2626,8 +2636,8 @@ def pay_tab_report(w, ct, extra=None):
     n, tot = len(w), w["_amt"].sum()
     _dd = w.dropna(subset=["_date"]).groupby("_date")["_amt"].agg(["size", "sum"])   # خط الاتجاه اليومي
     kpis = [
-        dict(label="إجمالي المبلغ", value=f"{tot:,.0f}", spark=_dd["sum"], color=P["mid"]),
-        dict(label="عدد السدادات", value=f"{n:,}", spark=_dd["size"], color=P["mid"]),
+        dict(label="إجمالي المبلغ", value=f"{tot:,.0f}", spark=_spark_vals(_dd["sum"]), color=P["mid"]),
+        dict(label="عدد السدادات", value=f"{n:,}", spark=_spark_vals(_dd["size"]), color=P["mid"]),
         dict(label="متوسط السداد", value=f"{tot / n:,.0f}", color=P["dark"]),
         dict(label="عدد المدينين", value=f"{w.loc[w['_debtor'] != '', '_debtor'].nunique():,}", color=P["mid"]),
         dict(label="عدد المحصلين", value=str(len(ct)), color=P["dark"]),
@@ -2646,24 +2656,18 @@ def pay_tab_report(w, ct, extra=None):
         textposition="outside", cliponaxis=False, hovertemplate="%{y}<br>%{x:,.0f}<extra></extra>"))
     _h = max(340, _row_h(len(d)))
     f1 = rtl_bars(style(f1, _h, legend=False), d["إجمالي المبلغ"].max(), 2.5 if _is_phone() else 1.95)
-    # 2) يوم بيوم
-    by = w.dropna(subset=["_date"]).groupby("_date").agg(amt=("_amt", "sum"), cnt=("_amt", "size")).reset_index()
-    f2 = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.64, 0.36], vertical_spacing=0.12,
-                       subplot_titles=(_rtl("المبلغ"), _rtl("عدد السدادات")))
-    f2.add_bar(x=by["_date"], y=by["amt"], name="المبلغ", marker=dict(color=P["dark"]), row=1, col=1,
-               hovertemplate="%{x|%Y-%m-%d}<br>%{y:,.0f}<extra></extra>")
-    f2.add_bar(x=by["_date"], y=by["cnt"], name="عدد السدادات", marker=dict(color=P["mid"]), row=2, col=1,
-               hovertemplate="%{x|%Y-%m-%d}<br>%{y:,} سداد<extra></extra>")
-    f2 = style(f2, _h, legend=False)
-    f2.update_layout(margin=dict(t=26), bargap=0.25)
-    f2.update_annotations(font=dict(size=13, color=MUTED))
-    f2.update_xaxes(tickformat="%m-%d", showgrid=False)
-    f2.update_yaxes(nticks=4, ticks="")
+    # 2) عبر الوقت: التجميع بيتحدد من طول الفترة
+    t2, f2 = pay_period_fig(w, with_amount=not G, h=_h)
     # 3) توزيع أحجام السدادات
     bk = pd.cut(w["_amt"], _AMT_EDGES, labels=_AMT_LABELS, right=False).value_counts().reindex(_AMT_LABELS).fillna(0)
     f3 = go.Figure(go.Bar(x=[_range_lab(x).replace(" – ", " –<br>") for x in bk.index], y=[int(v) for v in bk.values], marker=dict(color=P["mid"]),
                           text=[f"{int(v):,} ({rpct(v, n)}%)" for v in bk.values], textposition="outside", cliponaxis=False))
     f3 = vbar_clean(f3, bk.max(), 340)
+    if _is_phone():   # بالعرض عشان الكلام ما يميلش
+        q3 = bk.iloc[::-1]
+        f3 = go.Figure(go.Bar(x=[int(v) for v in q3.values], y=[_range_lab(x) for x in q3.index], orientation="h", marker=dict(color=P["mid"]),
+                              text=[f"{int(v):,} ({rpct(v, n)}%)" for v in q3.values], textposition="outside", cliponaxis=False))
+        f3 = rtl_bars(style(f3, 280, legend=False), bk.max(), 1.9)
     # 4) محفظة / نوع / متوسط لكل محصل
     if w["_port"].nunique() > 1:
         t4, g4 = "إجمالي السدادات حسب المحفظة", w.groupby("_port")["_amt"].sum().sort_values()
@@ -2674,16 +2678,18 @@ def pay_tab_report(w, ct, extra=None):
     g4 = g4.tail(12)
     f4 = go.Figure(go.Bar(x=g4.values, y=list(g4.index), orientation="h", marker=dict(color=P["mid"]),
                           text=[f"{v:,.0f}" for v in g4.values], textposition="outside", cliponaxis=False))
-    f4 = rtl_bars(style(f4, 340 if len(g4) <= 8 else _row_h(len(g4)), legend=False), g4.max(), 1.5)
+    f4 = rtl_bars(style(f4, 340 if len(g4) <= 8 else _row_h(len(g4)), legend=False), g4.max(), 2.1 if _is_phone() else 1.5)
     if len(g4) <= 4:
         f4.update_layout(bargap=0.6)
 
-    charts = [("إجمالي السدادات لكل محصل", f1), ("السدادات يوم بيوم", f2), ("عدد السدادات حسب حجم المبلغ", f3), (t4, f4)]
+    charts = [("إجمالي السدادات لكل محصل", f1), (t2, f2), ("عدد السدادات حسب حجم المبلغ", f3), (t4, f4)]
     more = []
     if TR:
         more.append((f"نسبة تحقيق التارجت، {_p_name(TR['month'], False)}", target_fig(TR)))
     if G:
         more.append(("التحصيل ومعدل النمو لكل شهر", growth_fig(G["tr"], False, G["part"])))
+    # رسمتين جنب بعض لو الشهور قليلة، غير كده كل واحدة بعرض الصفحة عشان الأرقام تبان
+    wide = {} if len(more) == 2 and len(G["tr"]) <= 6 else {t_: "w gs" if G and t_ == more[-1][0] else "w" for t_, _f in more}
     charts = more + charts
     notes = payments_notes(w, ct) if show_notes else None
     if notes is not None:
@@ -2697,15 +2703,15 @@ def pay_tab_report(w, ct, extra=None):
         sub = "، ".join(x for x in (company.strip(), who_txt(st.session_state.get("dash_pay_colls")), period) if x)
         _logo_banner(title, sub, f"{tot:,.0f}", P["grad"])
         kpi_row(kpis)
-        for i in range(0, len(charts), 2):
-            row = st.columns(2) if i + 1 < len(charts) else [st.container()]
-            for box, (tt, fg) in zip(row, charts[i:i + 2]):
+        half = [c_ for c_ in charts if c_[0] not in wide]
+        for grp_ in [[c_] for c_ in charts if c_[0] in wide] + [half[i:i + 2] for i in range(0, len(half), 2)]:
+            for box, (tt, fg) in zip(st.columns(2) if len(grp_) == 2 else [st.container()], grp_):
                 with box, card(tt):
                     show(fg, f"pay_rep_{tt}")
         if notes:
             with card("ملاحظات"):
                 notes_list(notes)
-    html_doc = build_report_html(title, sub, kpis, charts, P, notes)
+    html_doc = build_report_html(title, sub, kpis, charts, P, notes, wide)
     st.download_button("تحميل التقرير كصفحة HTML (للإرسال)", data=html_doc.encode("utf-8"),
                        file_name=f"EJADA_payments_report_{datetime.today():%Y-%m-%d}.html", mime="text/html",
                        key="pay_html", type="primary", **_DL, **_W)
@@ -2832,20 +2838,87 @@ def _growth_bars(t, name):
     return fig
 
 
+def _p_ticks(starts, weekly):
+    """أسماء الفترات تحت الأعمدة: السنة بتتكتب مع أول شهر ومع يناير بس"""
+    if weekly:
+        return [f"{s:%m-%d}" for s in starts]
+    return [_AR_MONTHS[s.month - 1] + (f"<br>{s.year}" if i == 0 or s.month == 1 else "") for i, s in enumerate(starts)]
+
+
+def _money_lab(v):
+    return f"{v / 1e6:,.2f}M" if v >= 1e6 else f"{v / 1e3:,.0f}K" if v >= 10000 else f"{v / 1e3:,.1f}K" if v >= 1000 else f"{v:,.0f}"
+
+
+def _cat_axis(fig, starts, weekly):
+    """المحور بالترتيب الزمني ومن غير ميل في الأسماء"""
+    fig.update_xaxes(type="category", tickmode="array", tickvals=[f"{s:%Y-%m-%d}" for s in starts], ticktext=_p_ticks(starts, weekly), tickangle=0, showgrid=False, ticks="")
+    return fig
+
+
 def growth_fig(tr, weekly, part):
     """التحصيل لكل فترة وفوقه نسبة النمو. الفترة اللي لسه ما كملتش لونها فاتح"""
     v = tr.tail(6 if _is_phone() else 12)
-    x = [(f"{s_:%m-%d}" if weekly else f"{_AR_MONTHS[s_.month - 1]}<br>{s_.year}") for s_ in v["_s"]]
-    txt = [fmt_money(m) + ("" if pd.isna(p) else f'<br><span style="color:{SECONDARY if p >= 0 else BAD}"><b>{_ltr(_g_txt(p))}</b></span>')
+    st_ = list(v["_s"])
+    last = tr["_s"].iloc[-1]
+    txt = [_money_lab(m) + ("" if pd.isna(p) else f'<br><span style="color:{SECONDARY if p >= 0 else BAD}"><b>{_ltr(_g_txt(p) if abs(p) < 100 else f"{p:+,.0f}%")}</b></span>')
            for m, p in zip(v["إجمالي المبلغ"], v["_g"])]
-    f1 = go.Figure(go.Bar(x=x, y=v["إجمالي المبلغ"], text=txt, textposition="outside", cliponaxis=False,
-                          marker=dict(color=[SKY if part and s_ == tr["_s"].iloc[-1] else SECONDARY for s_ in v["_s"]]),
-                          hovertemplate="%{x}<br>%{y:,.0f}<extra></extra>"))
-    f1 = vbar_clean(f1, v["إجمالي المبلغ"].max() * 1.1, 340)
-    f1.update_xaxes(type="category")
-    if len(v) <= 4:
-        f1.update_layout(bargap=0.6)
-    return f1
+    fig = go.Figure(go.Bar(x=[f"{s:%Y-%m-%d}" for s in st_], y=v["إجمالي المبلغ"], text=txt, textposition="outside", cliponaxis=False, constraintext="none",
+                           textfont=dict(size=11 if _is_phone() else 13), customdata=[_p_name(s, weekly) for s in st_],
+                           marker=dict(color=[SKY if part and s == last else SECONDARY for s in st_]), hovertemplate="%{customdata}<br>%{y:,.0f}<extra></extra>"))
+    fig = _cat_axis(vbar_clean(fig, v["إجمالي المبلغ"].max() * 1.1, 340), st_, weekly)
+    fig.update_layout(bargap=0.6 if len(v) <= 4 else 0.4)
+    return fig
+
+
+def pay_period_fig(w, with_amount=True, h=340):
+    """السدادات عبر الوقت: يوم بيوم لحد 45 يوم، وأسبوعي لحد 4 شهور، وبعد كده شهري. بيرجع (العنوان، الرسمة)
+    with_amount=False: المبلغ الشهري ظاهر في رسمة النمو، فبنعرض العدد والمتوسط بدل التكرار"""
+    d = w.dropna(subset=["_date"])
+    if d.empty:
+        return "السدادات عبر الوقت", style(go.Figure(), h, legend=False)
+    d0, d1 = d["_date"].min(), d["_date"].max()
+    span = (d1 - d0).days + 1
+    grain = "day" if span <= 45 else "week" if span <= 124 else "month"
+    weekly = grain == "week"
+    key = d["_date"] if grain == "day" else _p_start(d["_date"], weekly)
+    g = d.groupby(key)["_amt"].agg(["sum", "size"])
+    idx = pd.date_range(g.index.min(), g.index.max(), freq={"day": "D", "week": "7D", "month": "MS"}[grain])
+    g = g.reindex(idx, fill_value=0)
+    if _is_phone() and grain == "month":
+        g = g.tail(6)
+    elif grain == "month":
+        g = g.tail(12)
+    avg = (g["sum"] / g["size"].where(g["size"] > 0)).fillna(0)
+    count = ("عدد السدادات", g["size"], "{:,.0f}".format)
+    if grain == "month" and not with_amount:
+        title, panels = "عدد السدادات ومتوسط السداد لكل شهر", [count, ("متوسط السداد", avg, "{:,.0f}".format)]
+    else:
+        title = {"day": "السدادات يوم بيوم", "week": "السدادات أسبوع بأسبوع", "month": "السدادات شهر بشهر"}[grain]
+        panels = [("المبلغ", g["sum"], _money_lab), count]
+    starts = list(g.index)
+    labels = grain != "day" and len(g) <= (9 if _is_phone() else 18)
+    size = 12 if len(g) <= 12 and not _is_phone() else 10
+    part = grain != "day" and d1 < _p_end(starts[-1], weekly)
+    colors = [SKY if part and i == len(g) - 1 else SECONDARY for i in range(len(g))]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.56, 0.44], vertical_spacing=0.16, subplot_titles=[_rtl(p[0]) for p in panels])
+    for r, (name, v, f) in enumerate(panels, 1):
+        fig.add_bar(x=[f"{s:%Y-%m-%d}" for s in starts], y=v, name=name, marker=dict(color=colors), row=r, col=1,
+                    text=[f(q) for q in v] if labels else None, textposition="outside" if labels else None, cliponaxis=False, constraintext="none", textfont=dict(size=size), textangle=0,
+                    customdata=[f"{s:%Y-%m-%d}" if grain == "day" else _p_name(s, weekly) for s in starts], hovertemplate="%{customdata}<br>" + name + ": %{y:,.0f}<extra></extra>")
+        fig.update_yaxes(range=[0, max(v.max(), 1) * (1.28 if labels else 1.05)], row=r, col=1)
+    fig = style(fig, h, legend=False)
+    fig.update_layout(margin=dict(t=26), bargap=0.3)
+    fig.update_annotations(font=dict(size=13, color=MUTED))
+    fig.update_yaxes(ticks="", showticklabels=not labels, showgrid=not labels, nticks=4)
+    if grain == "day":   # تاريخ كل كام يوم على حسب المساحة
+        step = max(1, -(-len(starts) // (5 if _is_phone() else 8)))
+        fig.update_xaxes(type="category", tickmode="array", tickvals=[f"{s:%Y-%m-%d}" for s in starts[::step]], ticktext=[f"{s:%m-%d}" for s in starts[::step]], tickangle=0, showgrid=False, ticks="")
+    else:
+        _cat_axis(fig, starts, weekly)
+        fig.update_xaxes(tickfont=dict(size=10.5 if len(starts) > 8 else 12))
+        if weekly and len(starts) > 9:
+            fig.update_xaxes(tickvals=[f"{s:%Y-%m-%d}" for s in starts[::2]], ticktext=_p_ticks(starts[::2], True))
+    return title, fig
 
 
 def pay_tab_growth(w, dmax):
@@ -2908,7 +2981,7 @@ def pay_tab_growth(w, dmax):
     part = fair and dmax < _p_end(last, weekly)
     f1 = growth_fig(tr, weekly, part)
     t = growth_by(C, B, "_coll", "المحصل")
-    l, r = st.columns(2)
+    l, r = st.columns(2) if len(tr) <= 6 else (st.container(), st.container())
     with l, card("التحصيل ومعدل النمو " + ("لكل أسبوع" if weekly else "لكل شهر")):
         show(f1)
         if part:
