@@ -331,12 +331,14 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 .kpi-v{font-size:1.875rem;font-weight:700;color:var(--ink);line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi-v.txt{font-size:1.25rem;line-height:2}
 .shrs{direction:rtl;padding-bottom:6px}
-.shr{display:grid;grid-template-columns:minmax(130px,220px) 120px 1fr 52px;gap:14px;align-items:center;padding:9px 0;color:var(--ink);font-size:.95rem;text-align:right}
+.shr{display:grid;grid-template-columns:minmax(130px,210px) 150px 1fr 52px;gap:14px;align-items:center;padding:9px 0;color:var(--ink);font-size:.95rem;text-align:right}
 .shr-c{color:var(--muted);font-variant-numeric:tabular-nums}.shr-c b{color:var(--ink);font-size:1.05rem}
 .shr-b{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.shr-b i{display:block;height:100%;border-radius:6px}
 .shr-p{font-weight:700;font-variant-numeric:tabular-nums;text-align:left}
+.shr-h{color:var(--muted);font-size:.84rem;padding:4px 0 6px;border-bottom:1px solid var(--line)}.shr-h .shr-p{font-weight:400}
+.trh{direction:rtl;text-align:right;color:var(--ink);margin:6px 0 8px}.trh b{display:block;font-size:1.2rem;line-height:1.7}.trh span{color:var(--muted);font-size:.95rem;line-height:1.8}
 .shr-t{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:5px}.shr-t .shr-n{font-weight:700}
-@media (max-width:640px){.shr{grid-template-columns:1fr auto 44px;gap:5px 10px}.shr-b{grid-column:1/-1;grid-row:2}}
+@media (max-width:640px){.shr{grid-template-columns:1fr auto 44px;gap:5px 10px}.shr-b{grid-column:1/-1;grid-row:2}.shr-h div:nth-child(3){display:none}}
 @media (min-width:641px) and (max-width:1150px){.kpi-v{font-size:1.45rem}}
 .kpi-s{font-size:.8125rem;color:var(--muted);line-height:1.6}
 .kpi-s b{color:var(--ink);font-weight:700}
@@ -927,7 +929,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("من غير تواصل", "alert"), ("المتابعات", "cal"), ("مشتبه", "alert"), ("اشتباه", "alert"), ("سلسلة", "clock"), ("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("لم يتم", "alert"), ("المتابعات", "cal"), ("مشتبه", "alert"), ("اشتباه", "alert"), ("سلسلة", "clock"), ("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -4266,7 +4268,7 @@ def last_note_type(text):
 
 
 # ===================== مصداقية الإفادات: آخر إفادة مقابل الحالة في المحفظة =====================
-TR_MAIN = "إيجابية بدون تواصل"
+TR_MAIN = "لم يتم التوصل للعميل"
 TR_RECS = [
     "إعادة تصنيف فورية: أي حالة «إيجابي» آخر إفادة فيها رقم مغلق أو خاطئ أو لا يرد أو إفادة غير مفهومة تُنقل إلى «لم يتم الوصول» حتى تعكس المحفظة الواقع.",
     "لا يرد / بريد صوتي: محاولات في أوقات مختلفة مع رسالة واتساب، ثم البحث عن رقم بديل إن استمر عدم الرد.",
@@ -4339,9 +4341,9 @@ def last_note_table(r, total):
         t[x] = b[b["تصنيف الإفادة"] == x].groupby("الموظف الحالي").size()
     t["المبلغ"] = g["المبلغ"].sum()
     t["متوسط عدد المتابعات"] = g["عدد المتابعات"].mean()
-    t["كتبها موظف تاني"] = b[b["كاتب آخر إفادة"] != b["الموظف الحالي"]].groupby("الموظف الحالي").size()
+    t["آخر إفادة من موظف آخر"] = b[b["كاتب آخر إفادة"] != b["الموظف الحالي"]].groupby("الموظف الحالي").size()
     t = t.fillna(0)
-    ints = [TR_MAIN, *LN_BAD, "كتبها موظف تاني"]
+    ints = [TR_MAIN, *LN_BAD, "آخر إفادة من موظف آخر"]
     t[ints] = t[ints].astype(int)
     return t[t["حالاته الإيجابية"] > 0].rename_axis("الموظف").reset_index().sort_values([TR_MAIN, "النسبة %"], ascending=False).reset_index(drop=True)
 
@@ -4469,13 +4471,14 @@ def last_note_excel(t, b, title, to, day):
     return bio.getvalue()
 
 
-def share_rows(rows, color, first=False):
-    """سطر لكل اسم: كام من كام، وشريط من 100%، والنسبة"""
+def share_rows(rows, color, first=False, heads=None, of=True):
+    """سطر لكل اسم: العدد من الإجمالي، وشريط من 100%، والنسبة"""
     import html as _h
-    out = []
+    out = [f'<div class="shr shr-h"><div>{heads[0]}</div><div>{heads[1]}</div><div></div><div class="shr-p">{heads[2]}</div></div>'] if heads else []
     for i, (name, n, tot) in enumerate(rows):
         p = n / tot * 100 if tot else 0
-        out.append(f'<div class="shr{" shr-t" if first and i == 0 else ""}"><div class="shr-n">{_h.escape(str(name))}</div><div class="shr-c"><b>{int(n):,}</b> من {int(tot):,}</div>'
+        tail = f" من {int(tot):,}" if of else " حالة"
+        out.append(f'<div class="shr{" shr-t" if first and i == 0 else ""}"><div class="shr-n">{_h.escape(str(name))}</div><div class="shr-c"><b>{int(n):,}</b>{tail}</div>'
                    f'<div class="shr-b"><i style="width:{p:.1f}%;background:{color}"></i></div><div class="shr-p">{p:.0f}%</div></div>')
     _html('<div class="shrs">' + "".join(out) + "</div>")
 
@@ -4489,7 +4492,7 @@ def trust_page():
         fa = c1.file_uploader("شيت النشاط كله (ممكن أكتر من ملف)", type=["xlsx", "xls", "csv"], accept_multiple_files=True, key="tr_act")
         fp = c2.file_uploader("ملف المحفظة", type=["xlsx", "xls", "csv"], key="tr_pf")
         if not fa or not fp:
-            empty_state("ارفع الملفين", "من المحفظة بناخد حالة كل عميل، ومن النشاط بناخد آخر إفادة وعدد مرات المتابعة.")
+            empty_state("ارفع الملفين", "المحفظة فيها حالة كل عميل، وشيت النشاط فيه آخر إفادة وعدد مرات المتابعة.")
             return
         try:
             act = pd.concat([load_table(f.getvalue(), f.name, ACT_KW)[0] for f in fa], ignore_index=True, sort=False)
@@ -4537,38 +4540,43 @@ def trust_page():
     t = last_note_table(r, pf[cols["sales"]].map(short_name).value_counts())
     b = r[r["تصنيف الإفادة"].isin(LN_BAD)].reset_index(drop=True)
     if len(act) < n_act:
-        st.caption(f"{n_act - len(act):,} صف مكرر بالكامل في شيتات النشاط اتحسب مرة واحدة.")
+        st.caption(f"{n_act - len(act):,} صف مكرر في شيت النشاط تم احتسابه مرة واحدة.")
     none, ask = r[r["تصنيف الإفادة"] == "مفيش متابعات"], r[r["تصنيف الإفادة"] == LN_ASK]
     if len(none) > 0.3 * len(r):
-        st.warning(f"{len(none):,} حالة إيجابية من أصل {len(r):,} مالهاش أي متابعة في الشيت. غالبًا شيت النشاط مش كامل، ارفع فترة أطول.")
+        st.warning(f"{len(none):,} حالة إيجابية من أصل {len(r):,} ليس لها أي متابعة في الشيت. غالبًا شيت النشاط غير كامل، ارفع فترة أطول.")
     if b.empty:
-        st.success("كل الحالات الإيجابية آخر إفادة فيها تثبت التواصل.")
+        st.success("لا توجد حالات إيجابية آخر إفادة فيها تدل على عدم التوصل للعميل.")
     team = len(b) / len(r) * 100
     if len(b):
-        _html(f'<div style="font-size:1.15rem;font-weight:700;color:var(--ink);text-align:right;margin:4px 0 6px">من كل 10 حالات مكتوب إنها إيجابية، حوالي {team / 10:.0f} آخر إفادة فيهم مفيهاش تواصل مع العميل.</div>')
+        import html as _h
+        bb = b[b["تصنيف الإفادة"] == LN_NOANS] if (b["تصنيف الإفادة"] == LN_NOANS).any() else b
+        ex_s, ex_n = bb["الحالة"].mode().iloc[0], str(bb["آخر إفادة"].mode().iloc[0]).strip() or "فارغة"
+        _html(f'<div class="trh"><b>{len(b):,} حالة مسجّلة «إيجابية» في المحفظة، لكن آخر إفادة لا تثبت التوصل للعميل</b>'
+              f'<span>مثال: الحالة في المحفظة «{_h.escape(ex_s)}»، وآخر إفادة كتبها المحصل «{_h.escape(ex_n[:60])}».</span></div>')
     kpi_row([
-        dict(label="إيجابية من غير تواصل في آخر إفادة", value=f"{len(b):,}", bar=team, sub=f"<b>{team:.1f}%</b> من <b>{len(r):,}</b> حالة إيجابية", color=BAD),
-        dict(label="مبلغ الحالات دي", value=f"{b['المبلغ'].sum():,.0f}"),
-        dict(label="متوسط عدد المتابعات", value=f"{b['عدد المتابعات'].mean() if len(b) else 0:.1f}", sub=f"أقل من 3 متابعات: <b>{int((b['عدد المتابعات'] < 3).sum()):,}</b> حالة"),
+        dict(label="لم يتم التوصل للعميل", value=f"{len(b):,}", bar=team, sub=f"<b>{team:.1f}%</b> من <b>{len(r):,}</b> حالة إيجابية", color=BAD),
+        dict(label="مبلغ هذه الحالات", value=f"{b['المبلغ'].sum():,.0f}"),
+        dict(label="متوسط المتابعات لكل عميل", value=f"{b['عدد المتابعات'].mean() if len(b) else 0:.1f}", sub=f"<b>{int((b['عدد المتابعات'] < 3).sum()):,}</b> حالة تمت متابعتها مرة أو مرتين فقط"),
     ])
     if len(b):
-        with card("كل محصل: كام حالة إيجابية آخر إفادة فيها مفيهاش تواصل؟"):
-            st.caption("الشريط كله = حالاته الإيجابية. الجزء الملوّن = اللي آخر إفادة فيها لا يرد أو مغلق أو رقم خاطئ أو فارغة.")
+        with card("نتيجة كل محصل"):
             d = t.sort_values("النسبة %", ascending=False)
-            share_rows([("الفريق كله", len(b), len(r))] + list(zip(d["الموظف"], d[TR_MAIN], d["حالاته الإيجابية"])), BAD, first=True)
-        with card(f"آخر إفادة في الـ {len(b):,} حالة دي كانت إيه؟"):
+            x = d.iloc[0]
+            st.caption(f"طريقة القراءة: {x['الموظف']} لديه {x['حالاته الإيجابية']:,} حالة إيجابية، منها {x[TR_MAIN]:,} حالة لم يتم التوصل فيها للعميل، أي {x['النسبة %']:.0f}%.")
+            share_rows([("الفريق بالكامل", len(b), len(r))] + list(zip(d["الموظف"], d[TR_MAIN], d["حالاته الإيجابية"])), BAD, first=True, heads=("المحصل", "لم يتم التوصل للعميل", "النسبة"))
+        with card(f"سبب عدم التوصل للعميل ({len(b):,} حالة)"):
             vc = b["تصنيف الإفادة"].value_counts().reindex(LN_BAD, fill_value=0)
-            share_rows([(x.replace(" / ", " أو "), v, len(b)) for x, v in vc.items()], SECONDARY)
-    sec("المحصلين", "مرتبين بعدد الحالات")
-    tv = t[["الموظف", "إجمالي حالاته", "حالاته الإيجابية", TR_MAIN, "النسبة %", "متوسط عدد المتابعات", *LN_BAD, "المبلغ", "كتبها موظف تاني"]].round({"النسبة %": 1, "المبلغ": 0, "متوسط عدد المتابعات": 1})
+            share_rows([(x.replace(" / ", " أو "), v, len(b)) for x, v in vc.items()], SECONDARY, heads=("آخر إفادة", "عدد الحالات", "النسبة"), of=False)
+    sec("تفاصيل المحصلين", "مرتبة حسب عدد الحالات")
+    tv = t[["الموظف", "إجمالي حالاته", "حالاته الإيجابية", TR_MAIN, "النسبة %", "متوسط عدد المتابعات", *LN_BAD, "المبلغ", "آخر إفادة من موظف آخر"]].round({"النسبة %": 1, "المبلغ": 0, "متوسط عدد المتابعات": 1})
     df_view(tv, height=min(560, 60 + 36 * len(tv)), progress_cols={"النسبة %": 100})
-    sec("الحالات", "الحالة في المحفظة وقدامها آخر إفادة وعدد المتابعات")
+    sec("قائمة الحالات", "لكل حالة: المسجّل في المحفظة، وآخر إفادة، وعدد مرات المتابعة")
     c1, c2, c3 = st.columns(3)
     fc = c1.multiselect("المحصل", t["الموظف"].tolist(), key="tr_fc", placeholder="كل المحصلين")
     ft = c2.multiselect("نوع آخر إفادة", LN_BAD, key="tr_ft", placeholder="كل الأنواع")
-    fn = c3.selectbox("عدد المتابعات", ["الكل", "مرة واحدة", "أقل من 3", "من 3 لـ 10", "أكتر من 10"], key="tr_fn")
+    fn = c3.selectbox("عدد المتابعات", ["الكل", "مرة واحدة", "أقل من 3", "من 3 إلى 10", "أكثر من 10"], key="tr_fn")
     q, nn = b, b["عدد المتابعات"]
-    q = q[{"الكل": nn > 0, "مرة واحدة": nn == 1, "أقل من 3": nn < 3, "من 3 لـ 10": nn.between(3, 10), "أكتر من 10": nn > 10}[fn]]
+    q = q[{"الكل": nn > 0, "مرة واحدة": nn == 1, "أقل من 3": nn < 3, "من 3 إلى 10": nn.between(3, 10), "أكثر من 10": nn > 10}[fn]]
     if fc:
         q = q[q["الموظف الحالي"].isin(fc)]
     if ft:
@@ -4582,18 +4590,19 @@ def trust_page():
         st.download_button("تحميل التقرير Excel", last_note_excel(t, b, title, to.strip(), day), f"تقرير_الحالات_الإيجابية_{day:%d-%m-%Y}.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="tr_dl", type="primary", **_DL, **_W)
     if len(ask):
-        with st.expander(f"إفادات محتاجة قراءة ({len(ask):,}): البرنامج مش متأكد من معناها، فمش محسوبة"):
+        with st.expander(f"إفادات تحتاج مراجعة يدوية ({len(ask):,}): نصها غير واضح، ولم تُحتسب ضمن «لم يتم التوصل للعميل»"):
             df_view(ask[front].reset_index(drop=True), height=340)
     if len(none):
-        with st.expander(f"حالات إيجابية مالهاش متابعات في الشيت ({len(none):,})"):
+        with st.expander(f"حالات إيجابية ليس لها أي متابعة في شيت النشاط ({len(none):,})، ولم تُحتسب ضمن «لم يتم التوصل للعميل»"):
             df_view(none[["الموظف الحالي", key[0], "الحالة", "المبلغ"]].reset_index(drop=True), height=340)
-    with st.expander("بتتحسب إزاي؟"):
+    with st.expander("طريقة الحساب"):
         notes_list([
-            "لكل حالة إيجابية في المحفظة بناخد <b>آخر إفادة بس</b> من شيت النشاط.",
-            "لو آخر إفادة لا يرد أو مغلق أو رقم خاطئ أو فارغة، الحالة بتتحسب على الموظف الحالي في المحفظة.",
-            "<b>عدد المتابعات</b> = كل الإفادات المسجلة على نفس الرقم في الشيت، من كل المحصلين.",
-            "<b>كتبها موظف تاني</b> = آخر إفادة مسجلها محصل غير الموظف الحالي.",
-            "لو الإفادة فيها وعد أو رفض أو طلب من العميل، بتتحسب تواصل حتى لو فيها كلمة لا يرد.",
+            "<b>الحالة الإيجابية:</b> حالة مسجّلة في المحفظة على أن العميل تم التواصل معه، مثل «تم إبلاغ العميل» أو وعد سداد أو رفض.",
+            "<b>آخر إفادة:</b> أحدث ملاحظة مسجّلة على العميل في شيت النشاط. لا يُنظر لما قبلها.",
+            "<b>لم يتم التوصل للعميل:</b> آخر إفادة هي لا يرد، أو الرقم مغلق، أو رقم خاطئ، أو إفادة فارغة أو غير مفهومة.",
+            "<b>عدد المتابعات:</b> كل الإفادات المسجّلة على العميل، من جميع المحصلين.",
+            "<b>آخر إفادة من موظف آخر:</b> حالات كتب آخر إفادة فيها موظف غير المحصل الحالي، فراجعها قبل محاسبته عليها.",
+            "ارتفاع النسبة لا يعني أن الإفادة غير صحيحة، فقد يكون العميل رد سابقًا ولم يرد في آخر محاولة.",
         ])
 
 
@@ -4607,7 +4616,7 @@ PAGES_DASH = [
     ("💵 داشبورد السدادات", "💵", "داشبورد السدادات",
      "التحصيل لكل محصل ويوم بيوم، وأكبر السدادات والمدينين المتكررين.", "شيت السدادات"),
     ("🔎 مصداقية الإفادات", "🔎", "مصداقية الإفادات",
-     "الحالات الإيجابية اللي آخر إفادة فيها مفيهاش تواصل، وعدد مرات المتابعة.", "النشاط + المحفظة"),
+     "حالات مسجّلة إيجابية لكن آخر إفادة لا تثبت التوصل للعميل.", "النشاط + المحفظة"),
 ]
 PAGES_TOOLS = [
     ("① معالجة الشيت", "①", "معالجة الشيت", "بيصنّف الشيت الخام ويحسب مدة المكالمة ويميّز الدبليكات."),
@@ -4643,7 +4652,7 @@ def _label(key):
 PAGE_HELP = {
     "داشبورد المحفظة": "الإهمال وأخطاء الحالات والوعود لكل محصل، من ملف المحفظة.",
     "داشبورد النشاط": "تقرير المكالمات والحالات وأداء المحصلين وسرعة التسجيل، من شيت النشاط.",
-    "مصداقية الإفادات": "بيقارن حالة العميل في المحفظة بآخر إفادة ليه بس، وبيعدّ اتابع كام مرة.",
+    "مصداقية الإفادات": "مقارنة حالة العميل في المحفظة بآخر إفادة مسجّلة عليه، مع عدد مرات المتابعة.",
     "داشبورد السدادات": "إجمالي التحصيل لكل محصل، وتحقيق التارجت، ومعدل النمو، وأكبر السدادات.",
     "①": "ارفع الشيت الخام، وهيطلع لك مصنّف ومعاه الوقت ومدة المكالمة والدبليكات مميزة بالأصفر.",
     "②": "ارفع الشيت بعد ما تراجعه وتظبطه، وهتطلع لك لوحة تحليل جاهزة للسكرين شوت.",
