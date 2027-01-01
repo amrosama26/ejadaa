@@ -330,6 +330,14 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 .kpi-l{font-size:.875rem;color:var(--muted);font-weight:500;line-height:1.4}
 .kpi-v{font-size:1.875rem;font-weight:700;color:var(--ink);line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi-v.txt{font-size:1.25rem;line-height:2}
+.shrs{direction:rtl;padding-bottom:6px}
+.shr{display:grid;grid-template-columns:minmax(130px,220px) 120px 1fr 52px;gap:14px;align-items:center;padding:9px 0;color:var(--ink);font-size:.95rem;text-align:right}
+.shr-c{color:var(--muted);font-variant-numeric:tabular-nums}.shr-c b{color:var(--ink);font-size:1.05rem}
+.shr-b{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.shr-b i{display:block;height:100%;border-radius:6px}
+.shr-p{font-weight:700;font-variant-numeric:tabular-nums;text-align:left}
+.shr-t{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:5px}.shr-t .shr-n{font-weight:700}
+@media (max-width:640px){.shr{grid-template-columns:1fr auto 44px;gap:5px 10px}.shr-b{grid-column:1/-1;grid-row:2}}
+@media (min-width:641px) and (max-width:1150px){.kpi-v{font-size:1.45rem}}
 .kpi-s{font-size:.8125rem;color:var(--muted);line-height:1.6}
 .kpi-s b{color:var(--ink);font-weight:700}
 .kpi-b{height:5px;border-radius:3px;background:var(--line);margin-top:auto;overflow:hidden}
@@ -919,7 +927,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("مفيهاش", "alert"), ("المتابعات", "cal"), ("مشتبه", "alert"), ("اشتباه", "alert"), ("سلسلة", "clock"), ("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("من غير تواصل", "alert"), ("المتابعات", "cal"), ("مشتبه", "alert"), ("اشتباه", "alert"), ("سلسلة", "clock"), ("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -4461,6 +4469,17 @@ def last_note_excel(t, b, title, to, day):
     return bio.getvalue()
 
 
+def share_rows(rows, color, first=False):
+    """سطر لكل اسم: كام من كام، وشريط من 100%، والنسبة"""
+    import html as _h
+    out = []
+    for i, (name, n, tot) in enumerate(rows):
+        p = n / tot * 100 if tot else 0
+        out.append(f'<div class="shr{" shr-t" if first and i == 0 else ""}"><div class="shr-n">{_h.escape(str(name))}</div><div class="shr-c"><b>{int(n):,}</b> من {int(tot):,}</div>'
+                   f'<div class="shr-b"><i style="width:{p:.1f}%;background:{color}"></i></div><div class="shr-p">{p:.0f}%</div></div>')
+    _html('<div class="shrs">' + "".join(out) + "</div>")
+
+
 def trust_page():
     inject_css()
     with _ctrl_box():
@@ -4525,24 +4544,21 @@ def trust_page():
     if b.empty:
         st.success("كل الحالات الإيجابية آخر إفادة فيها تثبت التواصل.")
     team = len(b) / len(r) * 100
+    if len(b):
+        _html(f'<div style="font-size:1.15rem;font-weight:700;color:var(--ink);text-align:right;margin:4px 0 6px">من كل 10 حالات مكتوب إنها إيجابية، حوالي {team / 10:.0f} آخر إفادة فيهم مفيهاش تواصل مع العميل.</div>')
     kpi_row([
-        dict(label="إيجابية وآخر إفادة مفيهاش تواصل", value=f"{len(b):,}", bar=team, sub=f"<b>{team:.1f}%</b> من <b>{len(r):,}</b> حالة إيجابية", color=BAD),
+        dict(label="إيجابية من غير تواصل في آخر إفادة", value=f"{len(b):,}", bar=team, sub=f"<b>{team:.1f}%</b> من <b>{len(r):,}</b> حالة إيجابية", color=BAD),
         dict(label="مبلغ الحالات دي", value=f"{b['المبلغ'].sum():,.0f}"),
         dict(label="متوسط عدد المتابعات", value=f"{b['عدد المتابعات'].mean() if len(b) else 0:.1f}", sub=f"أقل من 3 متابعات: <b>{int((b['عدد المتابعات'] < 3).sum()):,}</b> حالة"),
     ])
     if len(b):
-        l, rr = st.columns(2)
-        d = t.sort_values("النسبة %").tail(18)
-        f1 = go.Figure(go.Bar(x=d["النسبة %"], y=d["الموظف"], orientation="h", marker=dict(color=[BAD if v > team else SECONDARY for v in d["النسبة %"]]),
-                              text=[_ltr(f"{v:.1f}% ({int(q):,})") for v, q in zip(d["النسبة %"], d[TR_MAIN])], textposition="outside", cliponaxis=False, hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
-        with l, card("نسبتها من حالات كل محصل الإيجابية"):
-            show(rtl_bars(style(f1, _row_h(max(len(d), 6)), legend=False), d["النسبة %"].max(), 1.7 if _is_phone() else 1.35), "tr_f1")
-            st.caption(f"الأحمر = أعلى من متوسط الفريق ({team:.1f}%).")
-        vc = b["تصنيف الإفادة"].value_counts().reindex(LN_BAD, fill_value=0)[::-1]
-        f2 = go.Figure(go.Bar(x=vc.values, y=vc.index, orientation="h", marker=dict(color=SECONDARY), text=[_ltr(f"{v:,} ({v / len(b) * 100:.1f}%)") for v in vc.values],
-                              textposition="outside", cliponaxis=False, hovertemplate="%{y}: %{x:,}<extra></extra>"))
-        with rr, card("نوع آخر إفادة"):
-            show(rtl_bars(style(f2, _row_h(max(len(d), 6)), legend=False), max(vc.max(), 1), 1.9 if _is_phone() else 1.5), "tr_f2")
+        with card("كل محصل: كام حالة إيجابية آخر إفادة فيها مفيهاش تواصل؟"):
+            st.caption("الشريط كله = حالاته الإيجابية. الجزء الملوّن = اللي آخر إفادة فيها لا يرد أو مغلق أو رقم خاطئ أو فارغة.")
+            d = t.sort_values("النسبة %", ascending=False)
+            share_rows([("الفريق كله", len(b), len(r))] + list(zip(d["الموظف"], d[TR_MAIN], d["حالاته الإيجابية"])), BAD, first=True)
+        with card(f"آخر إفادة في الـ {len(b):,} حالة دي كانت إيه؟"):
+            vc = b["تصنيف الإفادة"].value_counts().reindex(LN_BAD, fill_value=0)
+            share_rows([(x.replace(" / ", " أو "), v, len(b)) for x, v in vc.items()], SECONDARY)
     sec("المحصلين", "مرتبين بعدد الحالات")
     tv = t[["الموظف", "إجمالي حالاته", "حالاته الإيجابية", TR_MAIN, "النسبة %", "متوسط عدد المتابعات", *LN_BAD, "المبلغ", "كتبها موظف تاني"]].round({"النسبة %": 1, "المبلغ": 0, "متوسط عدد المتابعات": 1})
     df_view(tv, height=min(560, 60 + 36 * len(tv)), progress_cols={"النسبة %": 100})
