@@ -11,7 +11,7 @@ from pathlib import Path
 from openpyxl.styles import PatternFill
 from plotly.subplots import make_subplots
 
-# ===================== نظام الأشكال (3 أشكال تختار منهم من فوق) =====================
+# ===================== نظام الأشكال (الاختيار من القائمة الجانبية أو من تحت في الرئيسية) =====================
 THEMES = {
     "إجادة — من اللوجو": dict(
         primary="#0B2A6B", secondary="#2F62C9", accent="#7F95C9", sky="#C3D2F0", violet="#6A5BC0",
@@ -33,11 +33,60 @@ THEMES = {
         good="#0D9488", warn="#D97706", bad="#DC2626", gray="#9CA3AF",
         bg="#F5F5F5", card="#FFFFFF", ink="#111827", muted="#6B7280", line="#E5E7EB", tint="#F3F4F6",
         radius="8px", hdr_bg="#FFFFFF", hdr_fg="#111827", hdr_line="#E5E7EB", btn="#4F46E5"),
+    "زمردي — أخضر": dict(
+        primary="#0B4A3B", secondary="#1F8A6D", accent="#7DAE9E", sky="#BFE0D4", violet="#6A6FB5",
+        good="#2E7D32", warn="#C27A12", bad="#BF3B4A", gray="#93A39D",
+        bg="#F2F7F5", card="#FFFFFF", ink="#12302A", muted="#546B64", line="#DCE7E3", tint="#E8F4F0",
+        radius="12px", hdr_bg="#FFFFFF", hdr_fg="#0B4A3B", hdr_line="#DCE7E3", btn="#0F5F4B", side="#093D31"),
+    "فيروزي — بحري": dict(
+        primary="#0C4654", secondary="#16839B", accent="#7FAFBA", sky="#BCE1E8", violet="#5E6FB8",
+        good="#1C8463", warn="#C27A12", bad="#C2414B", gray="#90A3A9",
+        bg="#F1F7F9", card="#FFFFFF", ink="#10303A", muted="#516A73", line="#D9E6EA", tint="#E5F3F6",
+        radius="14px", hdr_bg="#FFFFFF", hdr_fg="#0C4654", hdr_line="#D9E6EA", btn="#0E6377", side="#0A3A46"),
+    "بنفسجي — هادي": dict(
+        primary="#3A2470", secondary="#7650C8", accent="#A594CF", sky="#D9CDF3", violet="#3F7CC4",
+        good="#1F8468", warn="#C27A12", bad="#C0394F", gray="#9D97AF",
+        bg="#F7F5FB", card="#FFFFFF", ink="#251A42", muted="#645B7C", line="#E5E0EF", tint="#F1ECFA",
+        radius="14px", hdr_bg="#FFFFFF", hdr_fg="#3A2470", hdr_line="#E5E0EF", btn="#5A37A8", side="#2F1D5E"),
+    "نبيتي — كلاسيك": dict(
+        primary="#5C1A33", secondary="#A3476A", accent="#C09AA8", sky="#EBCBD6", violet="#6B5FA8",
+        good="#2B7F66", warn="#B9770E", bad="#D0342C", gray="#A89AA0",
+        bg="#FAF6F7", card="#FFFFFF", ink="#34141F", muted="#745963", line="#EADFE3", tint="#F8ECF0",
+        radius="8px", hdr_bg="#FFFFFF", hdr_fg="#5C1A33", hdr_line="#EADFE3", btn="#7A2445", side="#4B1429"),
+    "رملي — دافي": dict(
+        primary="#4A3520", secondary="#A8692A", accent="#C7A982", sky="#EBD5B8", violet="#7A6AA6",
+        good="#4F7F3A", warn="#C98A0C", bad="#B83A2E", gray="#A89D90",
+        bg="#F8F4EE", card="#FFFFFF", ink="#33261A", muted="#6E5F50", line="#E8DFD3", tint="#F7EEE2",
+        radius="10px", hdr_bg="#FFFFFF", hdr_fg="#4A3520", hdr_line="#E8DFD3", btn="#7D4E1E", side="#3D2B1A"),
+    "ليلي — كحلي": dict(
+        dark=True, on="#0B1530",
+        primary="#A9C1FA", secondary="#6F9BF5", accent="#7E93C8", sky="#3B5590", violet="#B09AF0",
+        good="#4CC3A0", warn="#E8AE4A", bad="#F0808A", gray="#7F8CAE",
+        bg="#0E1629", card="#17213A", ink="#E8EDF9", muted="#A3AFCC", line="#2A3757", tint="#20305A",
+        radius="12px", hdr_bg="#17213A", hdr_fg="#E8EDF9", hdr_line="#2A3757", btn="#2F62C9", side="#0A1122"),
+    "ليلي — رمادي": dict(
+        dark=True, on="#0F1A18",
+        primary="#8FE0CB", secondary="#45B79C", accent="#7FA69C", sky="#35665B", violet="#A8A0E8",
+        good="#7CC96B", warn="#E5B04E", bad="#EE7F79", gray="#8A9190",
+        bg="#161819", card="#1F2224", ink="#ECEEEE", muted="#A9B0AF", line="#33383A", tint="#24403A",
+        radius="10px", hdr_bg="#1F2224", hdr_fg="#ECEEEE", hdr_line="#33383A", btn="#1F7F6A", side="#101213"),
 }
+
+
+def _theme_id(name):
+    """رقم الشكل في الرابط، عشان الاختيار يفضل موجود بعد تحديث الصفحة"""
+    return str(list(THEMES).index(name) + 1)
+
+
+if "ui_theme" not in st.session_state:
+    try:
+        st.session_state["ui_theme"] = list(THEMES)[int(st.query_params.get("theme", "1")) - 1]
+    except Exception:
+        st.session_state["ui_theme"] = list(THEMES)[0]
 _THEME_NAME = st.session_state.get("ui_theme", list(THEMES)[0])
 if _THEME_NAME not in THEMES:
     _THEME_NAME = list(THEMES)[0]
-_T = {"side": THEMES[_THEME_NAME]["primary"], **THEMES[_THEME_NAME]}
+_T = {"side": THEMES[_THEME_NAME]["primary"], "dark": False, "on": "#FFFFFF", **THEMES[_THEME_NAME]}
 
 PRIMARY, SECONDARY, ACCENT = _T["primary"], _T["secondary"], _T["accent"]
 SKY, VIOLET = _T["sky"], _T["violet"]
@@ -45,6 +94,7 @@ GOOD, WARN, BAD, GRAY = _T["good"], _T["warn"], _T["bad"], _T["gray"]
 SUCCESS, WARNING, DANGER = GOOD, WARN, GRAY
 BG, CARD = _T["bg"], _T["card"]
 TEXT_DARK, TEXT_MUTED = _T["ink"], _T["muted"]
+ON = _T["on"]   # لون الكلام المكتوب جوه الأعمدة
 INK, MUTED, LINE = TEXT_DARK, TEXT_MUTED, _T["line"]
 FONT = "'IBM Plex Sans Arabic', Tajawal, 'Segoe UI', Tahoma, sans-serif"
 
@@ -70,9 +120,9 @@ _DL = {"on_click": "ignore"} if _ver() >= (1, 43) else {}
 
 
 def _base_theme():
-    """ألوان Streamlit الأساسية (الجداول والحقول) بهوية إجادة بدل الأحمر الافتراضي"""
-    want = {"theme.base": "light", "theme.primaryColor": "#2F62C9", "theme.backgroundColor": "#FFFFFF",
-            "theme.secondaryBackgroundColor": "#F3F5FA", "theme.textColor": "#101B3B"}
+    """ألوان Streamlit الأساسية (الجداول والحقول) من ألوان الشكل المختار"""
+    want = {"theme.base": "dark" if _T["dark"] else "light", "theme.primaryColor": SECONDARY, "theme.backgroundColor": CARD,
+            "theme.secondaryBackgroundColor": BG, "theme.textColor": INK}
     if _ver() >= (1, 50):
         want["theme.font"] = "IBM Plex Sans Arabic, Tajawal, Segoe UI, sans-serif"
     changed = False
@@ -80,15 +130,19 @@ def _base_theme():
         try:
             if st.get_option(k) != v:
                 st._config.set_option(k, v)
-                changed = True
+                changed = changed or st.get_option(k) == v
         except Exception:
             pass
     return changed
 
 
-if _base_theme() and not st.session_state.get("_theme_ready"):
-    st.session_state["_theme_ready"] = True
+if _base_theme():
     st.rerun()
+try:   # الشكل بيتكتب في الرابط
+    if st.query_params.get("theme", "1") != _theme_id(_THEME_NAME):
+        st.query_params["theme"] = _theme_id(_THEME_NAME)
+except Exception:
+    pass
 
 _ROOT_VARS = (
     ":root{--primary:%(primary)s;--secondary:%(secondary)s;--accent:%(accent)s;--bg:%(bg)s;--card:%(card)s;"
@@ -163,9 +217,9 @@ div[data-baseweb="tab-highlight"]{background:var(--primary)!important;height:3px
 div[data-testid="stDataFrame"]{border-radius:var(--ctl);overflow:hidden;background:var(--card)}
 div[data-testid="stAlert"],div[data-testid="stAlertContainer"]{border-radius:var(--ctl)}
 div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]){background:var(--tint);color:var(--ink)}
-div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]){background:#E4F2EE;color:#134F45}
-div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:#FAF0DC;color:#6B4400}
-div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]){background:#FAE7E8;color:#7A1F26}
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]){background:color-mix(in srgb,var(--good) 13%,var(--card));color:color-mix(in srgb,var(--good) 45%,var(--ink))}
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:color-mix(in srgb,var(--warn) 15%,var(--card));color:color-mix(in srgb,var(--warn) 40%,var(--ink))}
+div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]){background:color-mix(in srgb,var(--bad) 13%,var(--card));color:color-mix(in srgb,var(--bad) 50%,var(--ink))}
 div[data-testid="stAlertContainer"] p{color:inherit}
 div[data-testid="stExpander"] details{background:var(--card);border:1px solid var(--line)!important;border-radius:var(--ctl)}
 div[data-testid="stExpander"] summary{color:var(--ink)}
@@ -271,7 +325,7 @@ div[data-testid="stExpander"] summary p{font-weight:600;font-size:.9063rem}
 .kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px 14px;text-align:right;
   box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
 .kpi-h{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-.kpi-i{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--c) 11%,#fff);color:var(--c);display:grid;place-items:center;flex-shrink:0}
+.kpi-i{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c);display:grid;place-items:center;flex-shrink:0}
 .kpi-i svg{width:17px;height:17px;display:block}
 .kpi-l{font-size:.875rem;color:var(--muted);font-weight:500;line-height:1.4}
 .kpi-v{font-size:1.875rem;font-weight:700;color:var(--ink);line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -316,6 +370,8 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *{color:var(--
 [class*="st-key-hcard"] button::after{content:"";position:absolute;inset:0;z-index:1}
 [class*="st-key-hcard_d"]{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);padding:0 20px 20px;overflow:hidden;transition:border-color .12s,box-shadow .12s}
 [class*="st-key-hcard_d"]:hover{border-color:var(--secondary);box-shadow:0 6px 20px rgba(12,26,69,.10)}
+[class*="st-key-thm_"]{gap:.35rem}.tsw{display:flex;height:44px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}.tsw i{flex:1}.tsw i:first-child{flex:1.5}.tsw.on{outline:2px solid var(--secondary);outline-offset:2px}
+[class*="st-key-thm_"] button{min-height:2.1rem;padding:.2rem .4rem}[class*="st-key-thm_"] button p{font-size:.85rem;white-space:nowrap}
 .hd-p{margin:0 -20px 16px;background:var(--tint);border-bottom:1px solid var(--line);height:138px;display:grid;place-items:center}
 .hd-p svg{width:88%;height:112px;display:block}
 .hd-t{font-size:1.25rem;font-weight:700;color:var(--ink);line-height:1.5}
@@ -855,7 +911,7 @@ _SVG = {
     "shield": '<path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.500"/>',
     "doc": '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M9.500 12h6M9.500 16h6"/>',
 }
-_SVG_RULES = [("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
+_SVG_RULES = [("مشتبه", "alert"), ("اشتباه", "alert"), ("سلسلة", "clock"), ("تارجت", "rate"), ("متوقع", "rate"), ("مطلوب", "cal"), ("نمو", "rate"), ("لم يتم", "alert"), ("تم التغطية", "check"), ("تم تغير", "check"), ("منتظمة", "check"), ("متعثرة", "alert"), ("بدون سداد", "clock"), ("جديدة", "alert"), ("الجدولة", "cal"), ("جاهزة", "check"), ("مستبعدة", "alert"), ("مراجعة", "doc"), ("أرقام صحيحة", "check"), ("اتشالت", "alert"), ("من غير ملاحظات", "shield"), ("مكسور", "broken"), ("وعود", "cal"), ("الوعد", "cal"), ("محصلين", "users"), ("مدينين", "users"), ("الأكثر", "users"),
               ("إهمال", "clock"), ("مدة", "clock"), ("وسيط", "clock"), ("تأخر", "clock"), ("خطأ", "alert"), ("أخطاء", "alert"), ("عاجل", "alert"),
               ("نسبة", "rate"), ("متوسط السداد", "money"), ("مديونية", "money"), ("مبلغ", "money"), ("ناجح", "check"), ("إجراءات", "check"),
               ("مكالمات", "phone"), ("سدادات", "doc")]
@@ -1056,7 +1112,7 @@ def donut(labels, values, colors, center=None, h=290):
         marker=dict(colors=colors, line=dict(color=CARD, width=2)),
         # الشرايح الصغيرة نسبتها في الـ hover بس عشان الكتابة ما تتزاحمش
         text=[f"{v / tot * 100:.0f}%" if v / tot >= 0.06 else "" for v in values],
-        textinfo="text", textposition="inside", insidetextorientation="horizontal", textfont=dict(size=13, color="#fff"),
+        textinfo="text", textposition="inside", insidetextorientation="horizontal", textfont=dict(size=13, color=ON),
         hovertemplate="%{label}: %{value:,} (%{percent})<extra></extra>",
     ))
     if center:
@@ -1065,7 +1121,7 @@ def donut(labels, values, colors, center=None, h=290):
 
 
 def gauge(value, title, higher_is_better=True, h=250):
-    good, mid, bad = "#D3F0E3", "#FCE9C4", "#F8D7D7"
+    good, mid, bad = (_rgba(c_, .22) for c_ in (GOOD, WARN, BAD))
     steps = (
         [dict(range=[0, 50], color=bad), dict(range=[50, 75], color=mid), dict(range=[75, 100], color=good)]
         if higher_is_better else
@@ -1320,6 +1376,7 @@ def prepare_activity(df, m):
     w["_acc"] = _col(w, "account", m).map(norm_id)
     w["_port"] = _col(w, "portfolio", m).astype(str).replace({"nan": "—", "None": "—"})
     w["_debtor"] = _col(w, "debtor", m).map(norm_id)
+    w["_claim"] = _col(w, "claim", m).map(norm_id)
 
     dt = to_dt(_col(w, "created", m))
     if m.get("time") and dt.notna().any() and (dt.dt.hour.fillna(0) == 0).all():
@@ -1636,7 +1693,7 @@ def tab_ideas(w, today):
 
 
 REPORT_PAL = {
-    "أزرق": dict(dark=SECONDARY, mid=SECONDARY, light=SKY, accent=ACCENT, grad=PRIMARY),
+    "أزرق": dict(dark=SECONDARY, mid=SECONDARY, light=SKY, accent=ACCENT, grad=_T["side"] if _T["dark"] else PRIMARY),
 }
 
 
@@ -1678,6 +1735,24 @@ def activity_notes(w, rt, hh):
         dd = w.groupby("_date").size()
         notes.append(f"أكتر يوم نشاط: <b>{dd.idxmax():%Y-%m-%d}</b> ({int(dd.max()):,} مكالمة)، وأقله <b>{dd.idxmin():%Y-%m-%d}</b> ({int(dd.min()):,}).")
     return notes
+
+
+_TOKENS = ("primary", "secondary", "accent", "sky", "violet", "good", "warn", "bad", "gray", "bg", "card", "ink", "muted", "line", "tint", "side", "on")
+
+
+def export_html(doc):
+    """ملف HTML المتحمّل: الأشكال الفاتحة بتاخد ألوان الشكل المختار، والليلي بيتصدّر فاتح عشان الطباعة والإرسال"""
+    base = {"on": "#FFFFFF", **list(THEMES.values())[0]}
+    if _T["dark"]:
+        pairs = {_T[k]: base[k] for k in _TOKENS}
+    else:
+        pairs = {"#0B2A6B": PRIMARY, "#101B3B": INK, "#56608A": MUTED, "#D9DFEC": LINE, "#E6EAF4": _T["tint"], "#F4F6FB": BG}
+    low = {k.lower(): v for k, v in pairs.items()}
+    doc = re.sub("|".join(map(re.escape, low)), lambda m: low[m.group(0).lower()], doc, flags=re.I)
+    if _T["dark"]:   # الألوان الشفافة
+        rg = {_rgba(k, "")[:-1]: _rgba(v, "")[:-1] for k, v in pairs.items()}
+        doc = re.sub("|".join(map(re.escape, rg)), lambda m: rg[m.group(0)], doc)
+    return doc
 
 
 def build_report_html(title, sub, kpis, charts, P, notes=None, wide=None):
@@ -1768,7 +1843,7 @@ def tab_report(w):
     f2.add_bar(x=[f"{int(h)}:00" for h in hh.index], y=hh["calls"], name="إجمالي المكالمات", marker=dict(color=P["light"]),
                text=[int(v) for v in hh["calls"]], textposition="outside", cliponaxis=False)
     f2.add_bar(x=[f"{int(h)}:00" for h in hh.index], y=hh["succ"], name="المكالمات الناجحة", marker=dict(color=P["dark"]),
-               text=[int(v) for v in hh["succ"]], textposition="inside", insidetextanchor="end", textangle=0, textfont=dict(color="#fff"))
+               text=[int(v) for v in hh["succ"]], textposition="inside", insidetextanchor="end", textangle=0, textfont=dict(color=ON))
     f2 = vbar_clean(f2, hh["calls"].max() if len(hh) else 1, _h, legend=True)
     f2.update_xaxes(type="category")
     f2.update_layout(barmode="overlay", bargap=0.24, legend=dict(y=-0.1, traceorder="reversed"))
@@ -1816,7 +1891,7 @@ def tab_report(w):
             with card("ملاحظات"):
                 notes_list(notes)
     html_doc = build_report_html(title, sub, kpis, charts, P, notes)
-    st.download_button("تحميل التقرير كصفحة HTML (للإرسال)", data=html_doc.encode("utf-8"),
+    st.download_button("تحميل التقرير كصفحة HTML (للإرسال)", data=export_html(html_doc).encode("utf-8"),
                        file_name=f"EJADA_activity_report_{datetime.today():%Y-%m-%d}.html", mime="text/html",
                        key="rp_html", type="primary", **_DL, **_W)
 
@@ -1875,6 +1950,383 @@ def tab_states(w):
                  f"EJADA_activity_states_{datetime.today():%Y-%m-%d}.xlsx", "act_states_dl", primary=False)
 
 
+# ---------- مصداقية الإفادات (إفادات متسجلة من غير مكالمة؟) ----------
+FK_MIN = 30   # أقل عدد إفادات عشان المحصل يدخل في الترتيب
+
+
+def note_signals(w, sec=30):
+    """بيعلّم على الإفادات اللي وقتها أو نصها مش منطقي. لازم يتحسب قبل الفلاتر عشان ترتيب الوقت يفضل كامل.
+    _fk: 2 = مشتبه فيها، 1 = فيها ملاحظة بسيطة، _fk_run رقم السلسلة، _fk_n عدد إفادات السلسلة"""
+    d = w[["_coll", "_dt", "_date", "_acc", "_debtor", "_notes", "_nocontact", "_nlab"]].copy()
+    d["_clm"] = w["_claim"]
+    d["_who"] = d["_debtor"].where(d["_debtor"] != "", d["_acc"])
+    d["_txt"] = d["_notes"].map(norm_ar)
+    d = d[d["_dt"].notna()].sort_values(["_coll", "_dt"], kind="stable")
+    g = d.groupby(["_coll", "_date"], sort=False)
+    gap = g["_dt"].diff().dt.total_seconds()
+    other = (d["_who"] != g["_who"].shift()) & (d["_who"] != "")   # نفس العميل بأكتر من مطالبة = طبيعي
+    minute = len(d) > 0 and (d["_dt"].dt.second == 0).mean() > 0.95   # الوقت متسجل بالدقيقة من غير ثواني
+    if minute:
+        many = d.groupby(["_coll", "_dt"])["_who"].transform("nunique") >= 3
+        fast = (gap == 0) & other & many
+    else:
+        fast = (gap <= sec) & other
+    # سلسلة = إفادات ورا بعض، كل واحدة بعد اللي قبلها بثواني ولعميل مختلف
+    run = (~fast).cumsum()
+    size = run.map(run.value_counts())
+    d["_gap"], d["_fast"] = gap, fast
+    d["_chain"] = size >= 3
+    d["_fk_run"], d["_fk_n"] = run.where(d["_chain"], 0), size.where(d["_chain"], 0)
+    talk = ~d["_nocontact"] & (d["_txt"].str.len() >= 12)   # "لا يرد" طبيعي تتكرر، الكلام مع العميل لأ
+    d["_copy"] = talk & (d.groupby(["_coll", "_date", "_txt"])["_who"].transform("nunique") >= 5)
+    d["_rep"] = (d["_who"] != "") & (d["_txt"] != "") & (d.groupby(["_coll", "_date", "_who", "_clm", "_txt"])["_txt"].transform("size") >= 3)
+    # المشتبه فيه لازم يبقى فيه سرعة: سلسلة، أو إفادة سريعة ونصها منسوخ. النص أو التكرار لوحدهم للعلم بس
+    d["_fk"] = np.where(d["_chain"] | (d["_fast"] & d["_copy"]), 2, np.where(d["_fast"] | d["_copy"] | d["_rep"], 1, 0))
+    names = [("_chain", "ورا بعض في ثواني"), ("_copy", "نص منسوخ"), ("_rep", "مكررة لنفس العميل")]
+    d["_why"] = ["، ".join(n for (c, n), v in zip(names, r) if v) or ("سريعة" if f else "")
+                 for r, f in zip(d[[c for c, _n in names]].values, d["_fast"])]
+    cols = {"_gap": np.nan, "_fast": False, "_chain": False, "_copy": False, "_rep": False, "_fk": 0, "_fk_run": 0, "_fk_n": 0, "_why": ""}
+    out = w.copy()
+    for c, dv in cols.items():
+        out[c] = d[c].reindex(w.index).fillna(dv) if c != "_gap" else d[c].reindex(w.index)
+    for c in ("_fast", "_chain", "_copy", "_rep"):
+        out[c] = out[c].astype(bool)
+    out.attrs["minute"] = bool(minute)
+    return out
+
+
+def note_trust_table(w):
+    g = w.assign(_sus=w["_fk"] >= 2).groupby("_coll")
+    t = pd.DataFrame({
+        "الإفادات": g.size(), "مشتبه فيها": g["_sus"].sum(), "نسبة الاشتباه %": g["_sus"].mean() * 100,
+        "ورا بعض في ثواني": g["_chain"].sum(), "أطول سلسلة": g["_fk_n"].max(), "نص منسوخ": g["_copy"].sum(),
+        "مكررة لنفس العميل": g["_rep"].sum(), "الوسيط بين الإفادات (د)": g["_gap"].median() / 60,
+    }).reset_index().rename(columns={"_coll": "المحصل"})
+    t["_few"] = t["الإفادات"] < FK_MIN
+    t = t.sort_values(["_few", "نسبة الاشتباه %", "مشتبه فيها"], ascending=[True, False, False]).reset_index(drop=True)
+    return t.round({"نسبة الاشتباه %": 1, "الوسيط بين الإفادات (د)": 1})
+
+
+def note_chains(w):
+    """كل سلسلة في صف: المحصل، اليوم، من الساعة كام لكام، وعدد العملاء"""
+    c = w[w["_chain"]]
+    if c.empty:
+        return pd.DataFrame()
+    g = c.groupby(["_coll", "_date", "_fk_run"])
+    t = g.agg(a=("_dt", "min"), b=("_dt", "max"), n=("_dt", "size"), note=("_notes", lambda x: x.value_counts().index[0]), k=("_notes", "nunique")).reset_index()
+    t["s"] = (t["b"] - t["a"]).dt.total_seconds()
+    t = t.sort_values(["n", "s"], ascending=[False, True]).reset_index(drop=True)
+    return pd.DataFrame({"المحصل": t["_coll"], "التاريخ": t["_date"].dt.strftime("%Y-%m-%d"), "من": t["a"].dt.strftime("%H:%M:%S"), "إلى": t["b"].dt.strftime("%H:%M:%S"),
+                         "عدد الإفادات": t["n"], "المدة كلها (ث)": t["s"].astype(int), "ثانية لكل إفادة": (t["s"] / (t["n"] - 1)).round(0).astype(int),
+                         "أكتر إفادة اتكررت": t["note"], "إفادات مختلفة": t["k"]})
+
+
+def tab_trust(w, lim):
+    if not w["_dt"].notna().any() or (w["_dt"].dropna().dt.normalize() == w["_dt"].dropna()).all():
+        st.info("الملف مفيهوش ساعة تسجيل الإفادة، وده أساس الحساب. استخدم شيت فيه عمود Created on بالوقت.")
+        return
+    explain("مين بيسجّل إفادات بسرعة أو بنص متكرر بشكل ما ينفعش يحصل مع مكالمات فعلية. مرتبين من الأعلى في نسبة الاشتباه.")
+    c1, _c2 = st.columns([1.3, 2])
+    c1.selectbox("الإفادة سريعة لو جت بعد اللي قبلها بـ", [10, 15, 20, 30, 45, 60, 90], index=3, format_func=lambda v: f"{v} ثانية أو أقل", key="act_fk_sec")
+    if w.attrs.get("minute"):
+        st.caption("الوقت في الملف بالدقيقة من غير ثواني، فالحساب بقى على 3 عملاء مختلفين أو أكتر في نفس الدقيقة، ومش بيتأثر بالاختيار اللي فوق.")
+    t = note_trust_table(w)
+    rank = t[~t["_few"]]
+    n, sus = len(w), int((w["_fk"] >= 2).sum())
+    team = rpct(sus, n)
+    ch = note_chains(w)
+    top = rank.iloc[0] if len(rank) and rank.iloc[0]["مشتبه فيها"] > 0 else None
+    k = [dict(label="إفادات مشتبه فيها", value=f"{sus:,}", sub=f"<b>{team}%</b> من <b>{n:,}</b> إفادة", bar=team, color=SECONDARY)]
+    if top is not None:
+        import html as _h
+        k.insert(0, dict(label="الأكثر اشتباهًا", value=_h.escape(str(top["المحصل"])), text=True, color=BAD,
+                         sub=f"<b>{top['نسبة الاشتباه %']:.1f}%</b> من إفاداته، <b>{int(top['مشتبه فيها']):,}</b> إفادة"))
+    if len(ch):
+        b = ch.iloc[0]
+        k.append(dict(label="أطول سلسلة ورا بعض", value=f"{int(b['عدد الإفادات'])} إفادة", text=True, sub=(f"في <b>{int(b['المدة كلها (ث)']):,}</b> ثانية، " if b["المدة كلها (ث)"] else "في نفس الدقيقة، ") + str(b["المحصل"]), color=SECONDARY))
+    kpi_row(k)
+    st.warning("ده مؤشر للمراجعة مش إثبات. ممكن المحصل يكون عمل المكالمات فعلًا وسجّل الإفادات كلها مرة واحدة بعدها. راجع عينة من السنترال أو التسجيلات قبل أي قرار.")
+    if not sus:
+        st.info("مفيش إفادات مشتبه فيها بالإعداد ده.")
+    else:
+        l, r = st.columns(2)
+        d = (rank if len(rank) else t).head(15).iloc[::-1]
+        fig = go.Figure(go.Bar(x=d["نسبة الاشتباه %"], y=d["المحصل"], orientation="h",
+                               marker=dict(color=[BAD if v >= max(10, 2 * team) else SECONDARY for v in d["نسبة الاشتباه %"]]),
+                               text=[_ltr(f"{v:.1f}% ({int(q):,})") for v, q in zip(d["نسبة الاشتباه %"], d["مشتبه فيها"])], textposition="outside", cliponaxis=False,
+                               hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
+        with l, card("نسبة الإفادات المشتبه فيها لكل محصل"):
+            show(rtl_bars(style(fig, _row_h(len(d)), legend=False), d["نسبة الاشتباه %"].max(), 1.6 if _is_phone() else 1.35), "act_fk_rate")
+            st.caption(f"الأحمر = ضعف متوسط الفريق ({team}%) أو أكتر.")
+        hh = w[w["_fk"] >= 2].groupby("_hour").size()
+        hh = hh.reindex(range(int(w["_hour"].min()), int(w["_hour"].max()) + 1), fill_value=0)
+        f2 = go.Figure(go.Bar(x=[f"{int(h)}:00" for h in hh.index], y=hh.values, marker=dict(color=SECONDARY), text=[f"{v:,}" if v else "" for v in hh.values],
+                              textposition="outside", cliponaxis=False, hovertemplate="%{x}<br>%{y:,} إفادة<extra></extra>"))
+        f2 = vbar_clean(f2, hh.max(), _row_h(len(d)))
+        f2.update_xaxes(type="category")
+        with r, card("بتحصل الساعة كام؟"):
+            show(f2, "act_fk_hour")
+            st.caption("لو متجمعة في آخر الدوام، راجعها الأول: ممكن تكون تسجيل متأخر لمكالمات حصلت، أو تكميل عدد.")
+    sec_tbl = t.drop(columns="_few")
+    sec("ترتيب المحصلين")
+    df_view(sec_tbl.assign(**{"الوسيط بين الإفادات (د)": sec_tbl["الوسيط بين الإفادات (د)"].map(lambda v: "" if pd.isna(v) else f"{v:.1f}")}), height=min(560, 60 + 36 * len(t)), progress_cols={"نسبة الاشتباه %": 100})
+    few = t[t["_few"]]["المحصل"].tolist()
+    if few:
+        st.caption(f"أقل من {FK_MIN} إفادة، فمش داخلين في الترتيب: " + "، ".join(few[:8]) + ("..." if len(few) > 8 else "."))
+    if len(ch):
+        sec("السلاسل: إفادات اتسجلت ورا بعض في ثواني", f"{len(ch):,} سلسلة")
+        df_view(ch, height=400)
+    s = w[w["_fk"] >= 2].sort_values(["_coll", "_dt"])
+    det = pd.DataFrame({"المحصل": s["_coll"], "التاريخ": s["_dt"].dt.strftime("%Y-%m-%d %H:%M:%S"), "بعد اللي قبلها بـ (ث)": s["_gap"].map(lambda v: "" if pd.isna(v) else f"{v:,.0f}"),
+                        "رقم الحساب": s["_acc"], "المدين": s["_debtor"], "الإفادة": s["_notes"], "الحالة المسجّلة": s["_state_show"], "السبب": s["_why"]}).reset_index(drop=True)
+    if len(det):
+        with st.expander(f"كل الإفادات المشتبه فيها ({len(det):,})"):
+            df_view(det, height=420)
+    with st.expander("بتتحسب إزاي؟"):
+        notes_list([
+            f"<b>ورا بعض في ثواني</b>: 3 إفادات أو أكتر لعملاء مختلفين، كل واحدة بعد اللي قبلها بـ <b>{lim}</b> ثانية أو أقل. دي لوحدها كفاية للاشتباه.",
+            "<b>نص منسوخ</b>: نفس الإفادة بالحرف لـ 5 عملاء أو أكتر في نفس اليوم، وفيها كلام مع العميل. إفادات زي (لا يرد) و(مغلق) مش محسوبة.",
+            "<b>مكررة لنفس العميل</b>: نفس الإفادة لنفس العميل ونفس المطالبة 3 مرات أو أكتر في اليوم.",
+            "النص المنسوخ أو التكرار لوحدهم مش اشتباه، ظاهرين في الجدول للعلم بس. النص المنسوخ بيتحسب لو الإفادة كمان سريعة.",
+            "نفس العميل اللي عليه أكتر من مطالبة واتسجلت إفاداته ورا بعض، مش محسوب.",
+        ])
+    download_btn("تحميل مراجعة الإفادات Excel", {"ترتيب المحصلين": sec_tbl, "السلاسل": ch, "الإفادات المشتبه فيها": det},
+                 f"EJADA_activity_review_{datetime.today():%Y-%m-%d}.xlsx", "act_fk_dl", primary=False)
+
+
+# ---------- الحالة في المحفظة مقابل آخر المتابعات ----------
+CS_MIN = 10   # أقل عدد حالات متراجعة عشان المحصل يدخل في الترتيب
+V_FAKE, V_OPP = "مفيش كلام مع العميل خالص", "الحالة عكس الإفادات"
+V_OLD, V_LAST, V_UPD, V_FEW = "الحالة قديمة", "آخر متابعة مش مطابقة", "الحالة محتاجة تحديث", "متابعات قليلة"
+V_MOVED, V_NONE, V_OK = "المتابعات لمحصل تاني", "مفيش متابعات في الشيت", "مطابقة"
+CS_BAD = (V_FAKE, V_OPP)
+CS_ORDER = [V_FAKE, V_OPP, V_OLD, V_LAST, V_UPD, V_FEW, V_MOVED, V_NONE, V_OK]
+CS_HELP = {
+    V_FAKE: "الحالة معناها إن العميل اتكلم (واعد، جدولة، رافض، تم الاتصال)، وكل متابعاته في الشيت من أوله لآخره لا يرد أو مغلق.",
+    V_OPP: "الحالة وعد أو جدولة، والإفادات بتقول إن العميل رافض ومفيهاش أي وعد.",
+    V_OLD: "آخر المتابعات كلها من غير رد، بس فيه كلام مع العميل أقدم من كده في الشيت. الحالة كانت صح وما اتحدثتش.",
+    V_LAST: "آخر متابعة لا يرد أو مغلق، بس فيه كلام مع العميل في المتابعات القريبة قبلها.",
+    V_UPD: "الحالة لا يرد أو مغلق أو رافض، والإفادات الأحدث فيها رد أو وعد.",
+    V_FEW: "كل المتابعات من غير رد، بس عددها أقل من 3، فمش كفاية للحكم.",
+    V_MOVED: "آخر المتابعات كلها مسجلها محصل تاني غير اللي على المحفظة دلوقتي، فمش محسوبة على حد.",
+    V_NONE: "الحساب مالوش أي متابعة في شيت النشاط. ممكن الشيت مش مغطي الفترة كلها.",
+}
+
+
+def state_group(v):
+    """معنى الحالة الفرعية: وعد / رفض / كلام / مفيش رد. فاضي = مش بتتراجع (سدد، إعفاء، واتساب...)"""
+    t = norm_ar(v)
+    has = lambda *k: any(norm_ar(x) in t for x in k)
+    if has("واتس", "رساله", "sms"):   # رسالة مش مكالمة، فمينفعش نقارنها برد العميل
+        return ""
+    if "جدول" in t and has("مقفل", "مغلق"):   # جدولة خلصت
+        return ""
+    if has("لا يرد", "لايرد", "لم يرد", "مغلق", "غير متاح", "لم يتم الوصول"):
+        return "مفيش رد"
+    if has("رافض", "رفض"):
+        return "رفض"
+    if has("واعد", "وعد", "جدوله"):
+        return "وعد"
+    if has("تم الاتصال", "تم التواصل", "تم ابلاغ", "متجاوب"):
+        return "كلام"
+    return ""
+
+
+def _note_meaning(text, label, nocontact):
+    """(مفيش رد، فيها وعد، فيها رفض، فيها كلام)"""
+    t = norm_ar(text)
+    said = any(k in t for k in ("طلب", "قال", "افاد", "رد العميل"))   # (مشغول وطلب نكلمه بعدين) = العميل رد
+    refuse = any(norm_ar(k) in t for k in ("رافض", "رفض", "ينكر", "لا يعترف"))
+    none = bool(nocontact) and not said and not refuse
+    return none, label == L_PROMISE, refuse, not none and label not in (L_EMPTY, L_WAIT)
+
+
+def judge_state(group, notes, n, same_coll=True):
+    """notes: من الأحدث للأقدم [(مفيش رد، وعد، رفض، كلام)]. بيرجع الحكم على الحالة"""
+    if not notes:
+        return V_NONE
+    last = notes[:n]
+    if not same_coll:
+        return V_MOVED
+    none, talk = [x[0] for x in last], [x[3] for x in last]
+    if group == "مفيش رد":
+        return V_UPD if (last[0][1] or last[0][2]) else V_OK
+    if any(none) and not any(talk):
+        if any(x[3] for x in notes[n:]):
+            return V_OLD
+        return V_FAKE if sum(none) >= min(3, n) else V_FEW
+    prom, ref = any(x[1] for x in last), any(x[2] for x in last)
+    if group == "وعد" and ref and not prom:
+        return V_OPP if not any(x[1] for x in notes[n:]) else V_UPD
+    if group == "رفض" and prom and not ref:
+        return V_UPD
+    return V_LAST if none[0] else V_OK
+
+
+_CS_KEYS = [("رقم الحساب", "_acc", ["Customer Account Number", "Account Number", "Account ID", "Account", "رقم الحساب"], ["account number", "رقم الحساب"]),
+            ("رقم المطالبة", "_claim", ["Claim", "Claims", "Claim Number", "رقم المطالبة"], ["رقم المطالبه", "claim number"]),
+            ("المدين", "_debtor", ["Debitor", "Debtor", "المدين"], ["debitor", "debtor", "مدين"])]
+
+
+def match_key(pf, w):
+    """العمود المشترك بين الملفين. بيرجع (الاسم، عمود المحفظة، عمود النشاط، نسبة التطابق)"""
+    best = None
+    for name, ac, ex, ct in _CS_KEYS:
+        c = pick(pf, ex, ct)
+        if not c:
+            continue
+        k, have = pf[c].map(norm_id), set(w[ac]) - {""}
+        r = float(k.isin(have).mean()) if have else 0.0
+        if best is None or r > best[3] * 1.25 + 0.02:   # الأولوية لرقم الحساب إلا لو غيره أوضح بكتير
+            best = (name, c, ac, r)
+    return best
+
+
+def compare_states(pf, cols, w, key, n=5, groups=None):
+    """صف لكل حالة في المحفظة: الحالة، آخر n متابعات، والحكم. w = كل النشاط قبل أي فلتر"""
+    p = pd.DataFrame({"_k": pf[key[1]].map(norm_id), "_c": pf[cols["sales"]].map(short_name), "_s": pf[cols["sub"]].astype(str).str.strip()})
+    p["_g"] = p["_s"].map({s: (groups or {}).get(s, state_group(s)) for s in p["_s"].unique()})
+    p = p[(p["_g"] != "") & (p["_k"] != "")]
+    a = w[w["_dt"].notna() & w[key[2]].isin(set(p["_k"]))].sort_values("_dt", ascending=False, kind="stable")
+    mean = {}
+    for t, l, x in a[["_notes", "_nlab", "_nocontact"]].drop_duplicates().itertuples(index=False):
+        mean[t] = _note_meaning(t, l, x)
+    known = set(w["_coll"])   # لو الاسم مكتوب بشكل مختلف في الملفين مش هنعتبر المحصل اتغير
+    hist = {k: list(zip(g["_notes"], g["_dt"], g["_coll"])) for k, g in a.groupby(key[2], sort=False)}
+    rows = []
+    for k, c, s, grp in p.itertuples(index=False):
+        h = hist.get(k, [])
+        last = h[:n]
+        same = c not in known or not last or any(x[2] == c for x in last)
+        m = [mean[x[0]] for x in h]
+        v = judge_state(grp, m, n, same)
+        talk = next((x[1] for x, y in zip(h, m) if y[3]), None)
+        r = {"المحصل": c, key[0]: k, "الحالة في المحفظة": s, "النتيجة": v, "عدد المتابعات": len(h),
+             "منهم من غير رد": sum(y[0] for y in m[:n]), "آخر كلام مع العميل": f"{talk:%Y-%m-%d}" if talk is not None else ""}
+        for i in range(n):
+            r[f"متابعة {i + 1}"] = f"{last[i][0]} ({last[i][1]:%m-%d})" if i < len(last) else ""
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def compare_table(r):
+    x = r[~r["النتيجة"].isin([V_NONE, V_MOVED])]
+    if x.empty:
+        return pd.DataFrame()
+    g = x.assign(_b=x["النتيجة"].isin(CS_BAD)).groupby("المحصل")
+    t = pd.DataFrame({"حالات اتراجعت": g.size(), "مشتبه فيها": g["_b"].sum(), "نسبة الاشتباه %": (g["_b"].mean() * 100).round(1)})
+    for v in (V_FAKE, V_OPP, V_OLD, V_LAST, V_UPD):
+        t[v] = g["النتيجة"].apply(lambda q, v=v: int((q == v).sum()))
+    t = t.reset_index()
+    t["_few"] = t["حالات اتراجعت"] < CS_MIN
+    return t.sort_values(["_few", "نسبة الاشتباه %", "مشتبه فيها"], ascending=[True, False, False]).reset_index(drop=True)
+
+
+def view_compare(w_all, sel_c):
+    explain("بنقارن الحالة الفرعية (Sub State) في المحفظة بآخر متابعات نفس العميل في شيت النشاط. مثال: الحالة (واعد بالسداد) وكل المتابعات (لا يرد).")
+    c1, c2, c3 = _cols([2.6, 1, 1.1])
+    up = c1.file_uploader("ارفع ملف المحفظة", type=["xlsx", "xls", "csv"], key="act_cs_pf")
+    n = c2.selectbox("قارن بآخر", [3, 5, 7, 10], index=1, format_func=lambda v: f"{v} متابعات", key="act_cs_n")
+    if up is None:
+        empty_state("ارفع ملف المحفظة هنا", "شيت النشاط اللي فوق فيه المتابعات، وملف المحفظة فيه الحالة الفرعية. ارفع شيت النشاط كله عشان المقارنة تبقى دقيقة.")
+        return
+    if not w_all["_dt"].notna().any():
+        st.error("شيت النشاط مفيهوش تاريخ مقروء، فمش ممكن نعرف آخر المتابعات. اضبط عمود التاريخ من (إعدادات الملف).")
+        return
+    try:
+        raw, _s = load_table(up.getvalue(), up.name, PORT_KW)
+    except Exception as e:
+        st.error(f"ملف المحفظة مش بيتقري: {e}")
+        return
+    ctx = make_ctx(raw, detect_excluded_values(raw, portfolio_columns(raw)), [], True)
+    pf, cols = ctx["df"], ctx["cols"]
+    if not cols["sub"] or not cols["sales"]:
+        st.error("ملف المحفظة لازم يكون فيه عمود الحالة الفرعية (Sub State) وعمود المحصل (Sales Person).")
+        return
+    if pf.empty:
+        st.warning("مفيش صفوف في المحفظة بعد الاستبعاد.")
+        return
+    key = match_key(pf, w_all)
+    if key is None or key[3] == 0:
+        st.error("مفيش رقم مشترك بين الملفين. لازم رقم الحساب أو رقم المطالبة أو المدين يكون موجود في الاتنين بنفس الشكل.")
+        return
+    st_all = pf[cols["sub"]].dropna().astype(str).str.strip()
+    auto = [s for s in st_all.value_counts().index if state_group(s)]
+    if not auto:
+        st.info("مفيش في المحفظة حالات بتتقارن (وعد، جدولة، رفض، تم الاتصال، لا يرد).")
+        return
+    with _pop(c3, "الحالات اللي بتتراجع"):
+        st.caption("الحالات اللي معناها واضح بس. (سدد) و(إعفاء) والواتساب مش بتتقارن.")
+        pickd = st.multiselect("الحالات", auto, default=auto, key="act_cs_states")
+    r = compare_states(pf, cols, w_all, key, n, {s: "" for s in auto if s not in pickd})
+    if len(r) and sel_c:
+        r = r[r["المحصل"].isin(sel_c)]
+    if r.empty:
+        st.info("مفيش حالات بالاختيارات دي.")
+        return
+    d0, d1 = w_all["_date"].min(), w_all["_date"].max()
+    st.caption(f"الربط بين الملفين بـ{key[0]}: {key[3] * 100:.0f}% من المحفظة ليها متابعات في الشيت. شيت النشاط من {d0:%Y-%m-%d} إلى {d1:%Y-%m-%d}، والمقارنة عليه كله من غير فلتر الفترة.")
+    if key[3] < 0.5:
+        st.warning("أكتر من نص المحفظة مالوش متابعات في شيت النشاط. ارفع النشاط لفترة أطول، تقدر ترفع أكتر من ملف مع بعض.")
+    t = compare_table(r)
+    if t.empty:
+        st.info("مفيش حالات ليها متابعات لنفس المحصل في شيت النشاط.")
+        return
+    bad = r[r["النتيجة"].isin(CS_BAD)]
+    seen, nb = int(t["حالات اتراجعت"].sum()), len(bad)
+    team = rpct(nb, seen)
+    rank = t[~t["_few"]]
+    k = [dict(label="حالات مشتبه فيها", value=f"{nb:,}", sub=f"<b>{team}%</b> من <b>{seen:,}</b> حالة اتراجعت", bar=team, color=SECONDARY)]
+    if len(rank) and rank.iloc[0]["مشتبه فيها"] > 0:
+        import html as _h
+        q = rank.iloc[0]
+        k.insert(0, dict(label="الأكثر اشتباهًا", value=_h.escape(str(q["المحصل"])), text=True, color=BAD,
+                         sub=f"<b>{q['نسبة الاشتباه %']:.1f}%</b> من حالاته، <b>{int(q['مشتبه فيها']):,}</b> من <b>{int(q['حالات اتراجعت']):,}</b>"))
+    vc = r["النتيجة"].value_counts()
+    k.append(dict(label="حالات محتاجة تحديث", value=f"{int(sum(vc.get(v, 0) for v in (V_OLD, V_UPD))):,}", sub="كانت صح وما اتحدثتش", color=SECONDARY))
+    kpi_row(k)
+    st.warning("المقارنة بالمكتوب في الشيتين بس. ممكن يكون العميل اتكلم واتساب أو قبل بداية الشيت، فراجع عينة قبل أي قرار.")
+    left, right = st.columns(2)
+    d = (rank if len(rank) else t).head(15).iloc[::-1]
+    f1 = go.Figure(go.Bar(x=d["نسبة الاشتباه %"], y=d["المحصل"], orientation="h",
+                          marker=dict(color=[BAD if v >= max(10, 2 * team) else SECONDARY for v in d["نسبة الاشتباه %"]]),
+                          text=[_ltr(f"{v:.1f}% ({int(q):,})") for v, q in zip(d["نسبة الاشتباه %"], d["مشتبه فيها"])], textposition="outside", cliponaxis=False,
+                          hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
+    with left, card("نسبة الحالات المشتبه فيها لكل محصل"):
+        show(rtl_bars(style(f1, _row_h(max(len(d), 7)), legend=False), max(d["نسبة الاشتباه %"].max(), 1), 1.6 if _is_phone() else 1.35), "act_cs_rate")
+        st.caption(f"الأحمر = ضعف متوسط الفريق ({team}%) أو أكتر.")
+    vv = [(v, int(vc[v])) for v in CS_ORDER if vc.get(v, 0)][::-1]
+    f2 = go.Figure(go.Bar(x=[b for _a, b in vv], y=[a for a, _b in vv], orientation="h",
+                          marker=dict(color=[BAD if a in CS_BAD else SECONDARY if a == V_OK else SKY for a, _b in vv]),
+                          text=[f"{b:,}" for _a, b in vv], textposition="outside", cliponaxis=False, hovertemplate="%{y}: %{x:,}<extra></extra>"))
+    with right, card("نتيجة المقارنة"):
+        show(rtl_bars(style(f2, _row_h(max(len(d), 7)), legend=False), max(b for _a, b in vv), 1.3), "act_cs_res")
+    sec("ترتيب المحصلين")
+    tt = t.drop(columns="_few")
+    df_view(tt, height=min(560, 60 + 36 * len(tt)), progress_cols={"نسبة الاشتباه %": 100})
+    few = t[t["_few"]]["المحصل"].tolist()
+    if few:
+        st.caption(f"أقل من {CS_MIN} حالات، فمش داخلين في الترتيب: " + "، ".join(few[:8]) + ("..." if len(few) > 8 else "."))
+    sec("الحالات بالتفصيل", "متابعة 1 هي الأحدث")
+    opts = [v for v in CS_ORDER if vc.get(v, 0)]
+    pick_v = st.multiselect("النتيجة", opts, default=[v for v in opts if v in CS_BAD] or opts[:1], key="act_cs_v")
+    r = r.assign(_o=r["النتيجة"].map(CS_ORDER.index)).sort_values(["_o", "المحصل"], kind="stable").drop(columns="_o").reset_index(drop=True)
+    df_view(r[r["النتيجة"].isin(pick_v)].reset_index(drop=True) if pick_v else r, height=460)
+    with st.expander("معنى كل نتيجة"):
+        notes_list([f"<b>{v}</b>: {CS_HELP[v]}" for v in CS_ORDER if v in CS_HELP]
+                   + ["المشتبه فيها = أول نتيجتين بس. الباقي مراجعة عادية ومش محسوب على المحصل."])
+    download_btn("تحميل المقارنة Excel", {"ترتيب المحصلين": tt, "مشتبه فيها": r[r["النتيجة"].isin(CS_BAD)], "كل الحالات": r},
+                 f"EJADA_state_vs_followups_{datetime.today():%Y-%m-%d}.xlsx", "act_cs_dl", primary=False)
+
+
+def tab_check(w, w_all, sel_c, lim):
+    v = st.radio("طريقة المراجعة", ["الحالة مقابل آخر المتابعات", "سرعة تسجيل الإفادات"], horizontal=True, key="act_check_view", label_visibility="collapsed")
+    if v == "سرعة تسجيل الإفادات":
+        tab_trust(w, lim)
+    else:
+        view_compare(w_all, sel_c)
+
+
 def activity_page():
     inject_css()
     with _ctrl_box():
@@ -1927,6 +2379,7 @@ def activity_page():
         if w["_seconds_fix"].any():
             st.caption("مدة المكالمة بدت بالثواني فتم تحويلها لدقايق.")
 
+        w = w_all = note_signals(w, st.session_state.get("act_fk_sec", 30))   # قبل الفلاتر عشان ترتيب الوقت يفضل كامل
         # ---- فلاتر ----
         colls, _sub_opts = sorted(w["_coll"].unique()), sorted(w["_sub"].unique())   # قبل فلتر الفترة عشان الاختيار ما يضيعش
         f1, f2, f3, f4 = st.columns(4)
@@ -1953,7 +2406,7 @@ def activity_page():
 
     today = datetime.today().date()
     t = collector_table(w)
-    t1, t2, t3, t4 = st.tabs(["التقرير", "الحالات (Sub State)", "المحصلين", "إجراءات مقترحة"])
+    t1, t2, t3, t5, t4 = st.tabs(["التقرير", "الحالات (Sub State)", "المحصلين", "مصداقية الإفادات", "إجراءات مقترحة"])
     with t1:
         tab_report(w)
     with t2:
@@ -1962,6 +2415,8 @@ def activity_page():
         tab_collectors(w, t)
     with t4:
         tab_ideas(w, today)
+    with t5:
+        tab_check(w, w_all, sel_c, st.session_state.get("act_fk_sec", 30))
 
 
 # ============================================================================
@@ -2712,7 +3167,7 @@ def pay_tab_report(w, ct, extra=None):
             with card("ملاحظات"):
                 notes_list(notes)
     html_doc = build_report_html(title, sub, kpis, charts, P, notes, wide)
-    st.download_button("تحميل التقرير كصفحة HTML (للإرسال)", data=html_doc.encode("utf-8"),
+    st.download_button("تحميل التقرير كصفحة HTML (للإرسال)", data=export_html(html_doc).encode("utf-8"),
                        file_name=f"EJADA_payments_report_{datetime.today():%Y-%m-%d}.html", mime="text/html",
                        key="pay_html", type="primary", **_DL, **_W)
 
@@ -3999,7 +4454,7 @@ def _label(key):
 # وصف كل صفحة تحت عنوانها
 PAGE_HELP = {
     "داشبورد المحفظة": "الإهمال وأخطاء الحالات والوعود لكل محصل، من ملف المحفظة.",
-    "داشبورد النشاط": "تقرير المكالمات والحالات وأداء المحصلين والإجراءات المقترحة، من شيت النشاط.",
+    "داشبورد النشاط": "تقرير المكالمات والحالات وأداء المحصلين ومصداقية الإفادات، من شيت النشاط.",
     "داشبورد السدادات": "إجمالي التحصيل لكل محصل، وتحقيق التارجت، ومعدل النمو، وأكبر السدادات.",
     "①": "ارفع الشيت الخام، وهيطلع لك مصنّف ومعاه الوقت ومدة المكالمة والدبليكات مميزة بالأصفر.",
     "②": "ارفع الشيت بعد ما تراجعه وتظبطه، وهتطلع لك لوحة تحليل جاهزة للسكرين شوت.",
@@ -4058,6 +4513,28 @@ def _home_group(title, sub, key, pages, start):
                 st.button("فتح", key=f"open_t{j}", on_click=_go, args=(page,))
 
 
+def _theme_lab(name):
+    a, b = name.split(" — ")
+    return f"{a} {b}" if a == "ليلي" else a
+
+
+def _set_theme(name):
+    st.session_state["ui_theme"] = name
+
+
+def render_themes():
+    """معاينة الأشكال: بتظهر في الرئيسية على الكمبيوتر والموبايل"""
+    sec("شكل الواجهة", "دوس على أي شكل يتغير على طول")
+    names, per = list(THEMES), 3 if _is_phone() else 6
+    for i in range(0, len(names), per):
+        for col, name in zip(st.columns(per), names[i:i + per]):
+            t, k = THEMES[name], names.index(name)
+            with col, _box(f"thm_{k}"):
+                sw = "".join(f'<i style="background:{c_}"></i>' for c_ in (t.get("side", t["primary"]), t["secondary"], t["sky"], t["bg"]))
+                _html(f'<div class="tsw{" on" if name == _THEME_NAME else ""}">{sw}</div>')
+                st.button(_theme_lab(name), key=f"thm_b{k}", on_click=_set_theme, args=(name,), **_W)
+
+
 def render_home():
     _html(f'<div class="hero">{_mark("hero-m")}<div class="hero-t">معاك أنهي ملف النهارده؟</div>'
           '<div class="hero-d">ارفع الملف في القسم بتاعه، والنتيجة بتطلع جاهزة للمتابعة أو الإرسال.</div>'
@@ -4071,6 +4548,7 @@ def render_home():
     _home_group("أدوات شيت النشاط", "بالترتيب: عالج الشيت، راجعه، وبعدين حلّله أو ادمجه", "home_tools_act", PAGES_TOOLS[:3], 0)
     _home_group("أدوات ملف المحفظة", "كل أداة بتطلع شيت Excel لوحدها", "home_tools_pf", PAGES_TOOLS[3:8], 3)
     _home_group("تجهيز الملفات", "قبل الرفع على النظام أو الاتصال", "home_tools_gen", PAGES_TOOLS[8:], 8)
+    render_themes()
 
 
 _TOOL_SVG = ["wand", "rate", "merge", "cal", "clock", "doc", "alert", "split", "mobile", "list"]
@@ -4103,7 +4581,7 @@ def render_sidebar(mode):
         _html('<div class="sb-g">تجهيز الملفات</div>')
         for i, p in enumerate(PAGES_TOOLS[8:], start=8):
             item(p[0], f"t{i}")
-        st.selectbox("شكل الواجهة", list(THEMES), key="ui_theme", format_func=lambda x: x.split(" — ")[0])
+        st.selectbox("شكل الواجهة", list(THEMES), key="ui_theme", format_func=_theme_lab)
 
 
 def render_top_bar(mode):
@@ -4889,7 +5367,7 @@ elif mode.startswith("②"):
     html_name = f"EJADA_{safe_co}_{safe_pe}_{report_date}.html"
     st.download_button(
         label="تحميل تقرير HTML (موبايل + كمبيوتر)",
-        data=html_report.encode("utf-8"),
+        data=export_html(html_report).encode("utf-8"),
         file_name=html_name,
         mime="text/html",
         **_DL, **_W,
