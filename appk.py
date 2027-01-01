@@ -370,8 +370,16 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *{color:var(--
 [class*="st-key-hcard"] button::after{content:"";position:absolute;inset:0;z-index:1}
 [class*="st-key-hcard_d"]{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);padding:0 20px 20px;overflow:hidden;transition:border-color .12s,box-shadow .12s}
 [class*="st-key-hcard_d"]:hover{border-color:var(--secondary);box-shadow:0 6px 20px rgba(12,26,69,.10)}
-[class*="st-key-thm_"]{gap:.35rem}.tsw{display:flex;height:44px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}.tsw i{flex:1}.tsw i:first-child{flex:1.5}.tsw.on{outline:2px solid var(--secondary);outline-offset:2px}
-[class*="st-key-thm_"] button{min-height:2.1rem;padding:.2rem .4rem}[class*="st-key-thm_"] button p{font-size:.85rem;white-space:nowrap}
+.st-key-thm_bar{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center;gap:14px!important;margin-top:28px;padding:14px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.st-key-thm_bar>div{width:auto!important;flex:0 0 auto!important;min-width:0!important}
+.st-key-thm_bar>div:has(.thm-l){margin-left:auto}
+.st-key-thm_bar [data-testid="stMarkdown"],.st-key-thm_bar .stButton,.st-key-thm_bar .stButton>div,.st-key-thm_bar .stTooltipHoverTarget{width:auto!important}
+.thm-l{color:var(--muted);font-size:.95rem;white-space:nowrap}.thm-l b{color:var(--ink);margin-right:8px}
+.st-key-thm_bar button{width:28px!important;height:28px!important;min-height:28px!important;min-width:28px!important;padding:0!important;border-radius:50%!important;border:0!important;transition:transform .12s}
+.st-key-thm_bar button:hover{transform:scale(1.14)}
+.st-key-thm_bar button:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.st-key-thm_bar button p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:640px){.st-key-thm_bar>div:has(.thm-l){flex-basis:100%!important}.st-key-thm_bar button{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}}
 .hd-p{margin:0 -20px 16px;background:var(--tint);border-bottom:1px solid var(--line);height:138px;display:grid;place-items:center}
 .hd-p svg{width:88%;height:112px;display:block}
 .hd-t{font-size:1.25rem;font-weight:700;color:var(--ink);line-height:1.5}
@@ -4523,16 +4531,18 @@ def _set_theme(name):
 
 
 def render_themes():
-    """معاينة الأشكال: بتظهر في الرئيسية على الكمبيوتر والموبايل"""
-    sec("شكل الواجهة", "دوس على أي شكل يتغير على طول")
-    names, per = list(THEMES), 3 if _is_phone() else 6
-    for i in range(0, len(names), per):
-        for col, name in zip(st.columns(per), names[i:i + per]):
-            t, k = THEMES[name], names.index(name)
-            with col, _box(f"thm_{k}"):
-                sw = "".join(f'<i style="background:{c_}"></i>' for c_ in (t.get("side", t["primary"]), t["secondary"], t["sky"], t["bg"]))
-                _html(f'<div class="tsw{" on" if name == _THEME_NAME else ""}">{sw}</div>')
-                st.button(_theme_lab(name), key=f"thm_b{k}", on_click=_set_theme, args=(name,), **_W)
+    """شريط اختيار الشكل: اسم الشكل الحالي ودايرة لكل شكل (الكمبيوتر والموبايل)"""
+    dots = []
+    for k, t in enumerate(THEMES.values()):
+        a, b = (t["card"], t["secondary"]) if t.get("dark") else (t.get("side", t["primary"]), t["secondary"])
+        dots.append(f'.st-key-thm_b{k} button{{background:linear-gradient(135deg,{a} 50%,{b} 50%)!important}}')
+    cur = list(THEMES).index(_THEME_NAME)
+    dots.append(f'.st-key-thm_b{cur} button{{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--secondary)!important}}')
+    with _box("thm_bar"):
+        _html(f'<style>{"".join(dots)}</style>')
+        _html(f'<div class="thm-l">شكل الواجهة <b>{_theme_lab(_THEME_NAME)}</b></div>')
+        for k, name in enumerate(THEMES):
+            st.button(_theme_lab(name), key=f"thm_b{k}", on_click=_set_theme, args=(name,), help=_theme_lab(name))
 
 
 def render_home():
